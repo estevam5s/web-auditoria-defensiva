@@ -151,14 +151,27 @@ try { require('./routes/billing').mount(app); console.log('[billing] rotas SaaS 
 catch (e) { console.warn('[billing] não montado:', e.message); }
 
 // ─── Security Headers ─────────────────────────────────────────────
+app.disable('x-powered-by');
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+  res.setHeader('Content-Security-Policy', [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.stripe.com",
+    "frame-src https://js.stripe.com https://hooks.stripe.com",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; '));
   if (!isDev) {
-    res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
+    res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
   }
   next();
 });
@@ -263,8 +276,15 @@ app.post('/api/audit', auditLimiter, async (req, res) => {
   if (trimmedUrl.length > 2048) {
     return res.status(400).json({ error: 'URL muito longa' });
   }
-  // Block private/loopback addresses to prevent SSRF
-  if (/^(https?:\/\/)?(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(trimmedUrl)) {
+  // Block private/loopback/metadata addresses to prevent SSRF.
+  // Inclui metadata da cloud (169.254.169.254), link-local, CGNAT, 0.0.0.0, IPv6 loopback/ULA e hosts internos.
+  const hostPart = trimmedUrl.replace(/^https?:\/\//i, '').split(/[/?#]/)[0].split('@').pop().replace(/:\d+$/, '').toLowerCase();
+  const ssrfBlocked =
+    /^(localhost|metadata\.google\.internal|metadata|instance-data)$/.test(hostPart) ||
+    /\.(local|internal)$/.test(hostPart) ||
+    /^(127\.|10\.|192\.168\.|169\.254\.|0\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|172\.(1[6-9]|2\d|3[01])\.)/.test(hostPart) ||
+    hostPart === '::1' || hostPart === '::' || /^\[?(::1|fc|fd|fe8|fe9|fea|feb)/.test(hostPart);
+  if (ssrfBlocked) {
     return res.status(400).json({ error: 'URL de destino não permitida' });
   }
 
