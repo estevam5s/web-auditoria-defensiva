@@ -419,7 +419,7 @@ async function startAudit() {
   isScanning = true;
   auditResults = null;
   logLines = [];
-  matrixSetScanning(true);
+  if (window.matrixSetScanning) matrixSetScanning(true);
 
   // UI state
   const btn = $('#btnAudit');
@@ -555,7 +555,7 @@ async function startAudit() {
 
   // Reset button
   isScanning = false;
-  matrixSetScanning(false);
+  if (window.matrixSetScanning) matrixSetScanning(false);
   btn.disabled = false;
   btn.classList.remove('scanning');
   btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg> Iniciar Auditoria`;
@@ -1172,7 +1172,8 @@ function clearConsole() {
 function setStatus(state, text) {
   const dot = $('#statusIndicator .status-dot');
   dot.className = `status-dot ${state}`;
-  $('#statusText').textContent = text;
+  const PT = { Idle: 'Pronto', Scanning: 'Em andamento', Complete: 'Concluída', Error: 'Erro' };
+  $('#statusText').textContent = PT[text] || text;
 }
 
 function updateProgress(current, total) {

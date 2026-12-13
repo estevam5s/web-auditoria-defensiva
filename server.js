@@ -197,6 +197,11 @@ app.use(auth.gate());
 auth.mount(app, { forgetAudit: (id) => auditStore.delete(id) });
 const repoAudit = require('./lib/repo-audit');
 repoAudit.mount(app, { logActivity: auth.logActivity, clientIp: auth.clientIp });
+const panelFeatures = require('./lib/panel-features');
+const panelRunner = panelFeatures.mount(app, {
+  logActivity: auth.logActivity, clientIp: auth.clientIp,
+  runFullAudit: (...a) => runFullAudit(...a), storeAudit: (...a) => storeAudit(...a),
+});
 // Controle de acesso por auditoria: cada usuário só abre as próprias; admin abre todas.
 async function ownsAudit(req, id) {
   if (!id || req.user?.role === 'admin') return true;
@@ -1578,7 +1583,8 @@ app.use((err, req, res, _next) => {
 if (process.env.DATABASE_URL) {
   db.migrate()
     .then(() => db.query(repoAudit.SCHEMA))
-    .then(() => { console.log('[db] schema ok'); auth.startHousekeeping(); })
+    .then(() => db.query(panelFeatures.SCHEMA))
+    .then(() => { console.log('[db] schema ok'); auth.startHousekeeping(); panelRunner.start(); })
     .catch(e => console.error('[db] falha na migração:', e.message));
 } else {
   console.warn('[db] DATABASE_URL ausente: o login não vai funcionar.');

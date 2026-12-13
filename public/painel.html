@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Painel de Auditoria — Supabase Guard</title>
+  <title>Painel · Supabase Guard</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="Scanner de segurança web defensivo: detecta exposição de dados, credenciais em código-fonte, vulnerabilidades de API, headers inseguros, injeções e muito mais.">
-  <meta name="theme-color" content="#00d4ff">
+  <meta name="theme-color" content="#0b0d10">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Supabase Guard">
@@ -18,118 +18,51 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/panel.css">
 </head>
-<body>
-  <!-- Matrix binary rain canvas -->
-  <canvas id="matrixCanvas"></canvas>
+<body class="pn-app">
 
-  <!-- Scanlines overlay -->
-  <div class="scanlines"></div>
-
-  <!-- Background grid -->
-  <div class="grid-bg"></div>
-
-  <div class="container">
-    <!-- Header -->
-    <header class="header">
-      <div class="header-brand">
-        <div class="shield-icon">
-          <svg viewBox="0 0 100 100" width="54" height="54">
-            <defs>
-              <linearGradient id="sgOuter" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#00d4ff"/>
-                <stop offset="50%" stop-color="#00ff9f"/>
-                <stop offset="100%" stop-color="#a855f7"/>
-              </linearGradient>
-              <linearGradient id="sgFill" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.12"/>
-                <stop offset="100%" stop-color="#a855f7" stop-opacity="0.06"/>
-              </linearGradient>
-              <linearGradient id="sgInner" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#00ff9f"/>
-                <stop offset="100%" stop-color="#00d4ff"/>
-              </linearGradient>
-              <filter id="sgGlow" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="2.5" result="blur"/>
-                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-              </filter>
-              <filter id="sgGlowSm" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="1.5" result="blur"/>
-                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-              </filter>
-            </defs>
-
-            <!-- Shield body fill -->
-            <path d="M50,5 L90,20 L90,54 C90,76 72,91 50,97 C28,91 10,76 10,54 L10,20 Z"
-                  fill="url(#sgFill)"
-                  stroke="url(#sgOuter)"
-                  stroke-width="2.5"
-                  stroke-linejoin="round"
-                  filter="url(#sgGlow)"/>
-
-            <!-- Inner shield border -->
-            <path d="M50,13 L82,25 L82,54 C82,72 66,85 50,90 C34,85 18,72 18,54 L18,25 Z"
-                  fill="none"
-                  stroke="rgba(0,212,255,0.2)"
-                  stroke-width="1"
-                  stroke-linejoin="round"/>
-
-            <!-- Scan ring outer -->
-            <circle cx="50" cy="52" r="20"
-                    fill="none"
-                    stroke="rgba(0,212,255,0.22)"
-                    stroke-width="1"
-                    stroke-dasharray="4 3"/>
-
-            <!-- Scan ring inner -->
-            <circle cx="50" cy="52" r="12"
-                    fill="none"
-                    stroke="rgba(0,255,159,0.2)"
-                    stroke-width="0.8"/>
-
-            <!-- Crosshair lines -->
-            <line x1="50" y1="36" x2="50" y2="44" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round" filter="url(#sgGlowSm)"/>
-            <line x1="50" y1="60" x2="50" y2="68" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round" filter="url(#sgGlowSm)"/>
-            <line x1="34" y1="52" x2="42" y2="52" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round" filter="url(#sgGlowSm)"/>
-            <line x1="58" y1="52" x2="66" y2="52" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round" filter="url(#sgGlowSm)"/>
-
-            <!-- Corner tick marks on inner shield -->
-            <line x1="26" y1="30" x2="32" y2="30" stroke="rgba(0,212,255,0.5)" stroke-width="1.2" stroke-linecap="round"/>
-            <line x1="26" y1="30" x2="26" y2="36" stroke="rgba(0,212,255,0.5)" stroke-width="1.2" stroke-linecap="round"/>
-            <line x1="74" y1="30" x2="68" y2="30" stroke="rgba(0,212,255,0.5)" stroke-width="1.2" stroke-linecap="round"/>
-            <line x1="74" y1="30" x2="74" y2="36" stroke="rgba(0,212,255,0.5)" stroke-width="1.2" stroke-linecap="round"/>
-
-            <!-- Center dot -->
-            <circle cx="50" cy="52" r="3.5"
-                    fill="url(#sgInner)"
-                    filter="url(#sgGlowSm)"/>
-            <circle cx="50" cy="52" r="1.5" fill="#fff" opacity="0.9"/>
-          </svg>
-        </div>
-        <div>
-          <h1>SUPABASE <span class="text-accent">GUARD</span></h1>
-          <p class="subtitle">DEFENSIVE AUDIT CONSOLE</p>
-        </div>
+  <div class="pn-shell">
+  <aside class="pn-side" id="pnSide" aria-label="Navegação principal">
+    <div class="pn-brand">
+      <svg class="pn-logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5l11 4v8.2c0 7-4.7 12.3-11 14.8C9.7 27 5 21.7 5 14.7V6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11 16l3.5 3.5L21.5 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><strong>Supabase Guard</strong><small>Auditoria defensiva</small></div>
+    </div>
+    <nav class="pn-nav" id="pnNav">
+      <p class="pn-nav-group">Operação</p>
+      <button type="button" class="pn-nav-btn" data-goto="auditoria"><svg class="pn-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Nova auditoria</span><em class="pn-nav-count" data-count="auditoria"></em></button>
+      <button type="button" class="pn-nav-btn" data-goto="visao"><svg class="pn-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Visão geral</span><em class="pn-nav-count" data-count="visao"></em></button>
+      <button type="button" class="pn-nav-btn" data-goto="alvos"><svg class="pn-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Alvos e escopo</span><em class="pn-nav-count" data-count="alvos"></em></button>
+      <button type="button" class="pn-nav-btn" data-goto="achados"><svg class="pn-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>Achados</span><em class="pn-nav-count" data-count="achados"></em></button>
+      <button type="button" class="pn-nav-btn" data-goto="agenda"><svg class="pn-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Agendamentos</span><em class="pn-nav-count" data-count="agenda"></em></button>
+      <p class="pn-nav-group">Relatórios</p>
+      <button type="button" class="pn-nav-btn" data-goto="historico"><svg class="pn-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg><span>Histórico</span><em class="pn-nav-count" data-count="historico"></em></button>
+      <button type="button" class="pn-nav-btn" data-goto="comparar"><svg class="pn-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M21 3l-7 7"/><path d="M8 21H3v-5"/><path d="M3 21l7-7"/></svg><span>Comparar</span><em class="pn-nav-count" data-count="comparar"></em></button>
+      <button type="button" class="pn-nav-btn" data-goto="codigo"><svg class="pn-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg><span>Código e dependências</span><em class="pn-nav-count" data-count="codigo"></em></button>
+      <button type="button" class="pn-nav-btn" data-goto="ferramentas"><svg class="pn-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>Ferramentas</span><em class="pn-nav-count" data-count="ferramentas"></em></button>
+      <p class="pn-nav-group">Conta</p>
+      <button type="button" class="pn-nav-btn" data-goto="conta"><svg class="pn-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Minha conta</span><em class="pn-nav-count" data-count="conta"></em></button>
+      <button type="button" class="pn-nav-btn pn-admin-only" data-goto="admin" hidden><svg class="pn-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Administração</span><em class="pn-nav-count" data-count="admin"></em></button>
+    </nav>
+    <div class="pn-user" id="pnUser">
+      <button class="pn-user-btn" id="pnUserBtn" type="button" aria-haspopup="true" aria-expanded="false">
+        <span class="pn-avatar" id="pnAvatar">··</span>
+        <span class="pn-user-meta"><span id="pnUserName">Carregando</span><small id="pnUserRole"></small></span>
+        <svg class="pn-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/></svg>
+      </button>
+      <div class="pn-user-menu" id="pnUserMenu" hidden>
+        <button type="button" data-goto="conta">Minha conta</button>
+        <button type="button" data-goto="admin" class="pn-admin-only" hidden>Administração</button>
+        <button type="button" id="pnLogout" class="pn-danger">Sair</button>
       </div>
-      <div class="header-meta">
-        <span class="badge">v3.3.0</span>
-        <span class="badge">Engine: Node.js</span>
-        <span class="badge">Evidence: SHA-256</span>
-        <span class="badge badge-ai" onclick="showAIChat()" style="cursor:pointer;">🤖 AI: Grok</span>
-        <span class="badge badge-bounty" onclick="openBugBounty()" style="cursor:pointer;">🐛 Bug Bounty</span>
-        <a class="badge badge-academy" href="/learn" style="cursor:pointer;text-decoration:none;">🎓 Academia</a>
-
-        <div class="pn-user" id="pnUser">
-          <button class="pn-user-btn" id="pnUserBtn" type="button" aria-haspopup="true" aria-expanded="false">
-            <span class="pn-avatar" id="pnAvatar">··</span>
-            <span class="pn-user-meta"><span id="pnUserName">Carregando</span><small id="pnUserRole"></small></span>
-          </button>
-          <div class="pn-user-menu" id="pnUserMenu" hidden>
-            <button type="button" data-goto="conta">Minha conta</button>
-            <button type="button" data-goto="admin" class="pn-admin-only" hidden>Administração</button>
-            <button type="button" id="pnLogout" class="pn-danger">Sair</button>
-          </div>
-        </div>
-
+    </div>
+  </aside>
+  <div class="pn-scrim" id="pnScrim" hidden></div>
+  <div class="pn-main">
+    <header class="pn-top">
+      <button type="button" class="pn-icon-btn pn-menu-btn" id="pnMenuBtn" aria-label="Abrir menu"><svg class="pn-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="pn-crumb"><span id="pnCrumbGroup">Operação</span><span aria-hidden="true">/</span><strong id="pnCrumbTitle">Nova auditoria</strong></div>
+      <button type="button" class="pn-cmd-btn" id="pnCmdBtn"><svg class="pn-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Buscar ou ir para</span><kbd>Ctrl K</kbd></button>
+      <div class="pn-top-actions">
+        <span class="pn-status-chip" id="pnRunChip" hidden><span class="pn-live"></span>Auditoria em andamento</span>
         <!-- Notification Bell -->
         <div class="notif-bell-wrap" id="notifBellWrap">
           <button class="notif-bell-btn" id="notifBellBtn" onclick="toggleNotifPanel()" title="Notificações e Sons">
@@ -143,7 +76,7 @@
           <!-- Notification Settings Popover -->
           <div class="notif-panel" id="notifPanel" style="display:none;">
             <div class="notif-panel-header">
-              <span>🔔 Notificações</span>
+              <span>Notificações e sons</span>
               <button class="notif-panel-close" onclick="toggleNotifPanel()">✕</button>
             </div>
 
@@ -199,32 +132,7 @@
         </button>
       </div>
     </header>
-
-
-    <!-- ═══ NAVEGAÇÃO DO PAINEL ═══ -->
-    <nav class="pn-nav" id="pnNav" aria-label="Seções do painel">
-      <button type="button" class="pn-nav-btn" data-goto="auditoria">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>Nova auditoria
-      </button>
-      <button type="button" class="pn-nav-btn" data-goto="visao">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Visão geral
-      </button>
-      <button type="button" class="pn-nav-btn" data-goto="historico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>Histórico
-      </button>
-      <button type="button" class="pn-nav-btn" data-goto="codigo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg>Código e dependências
-      </button>
-      <button type="button" class="pn-nav-btn" data-goto="ferramentas">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Ferramentas
-      </button>
-      <button type="button" class="pn-nav-btn" data-goto="conta">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Conta
-      </button>
-      <button type="button" class="pn-nav-btn pn-admin-only" data-goto="admin" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Administração
-      </button>
-    </nav>
+    <main class="container pn-content" id="pnContent">
 
     <!-- ═══ ABA: VISÃO GERAL ═══ -->
     <section class="pn-tab" data-tab="visao" hidden>
@@ -233,22 +141,128 @@
           <h2>Visão geral</h2>
           <p class="pn-sub" id="pnScopeLabel">Suas auditorias registradas no banco da VPS.</p>
         </div>
-        <label class="pn-switch pn-admin-only" hidden><input type="checkbox" id="pnScopeAll"> Todas as contas</label>
+        <div class="pn-head-actions">
+          <label class="pn-switch pn-admin-only" hidden><input type="checkbox" id="pnScopeAll"> Todas as contas</label>
+          <button class="pn-btn pn-btn-primary" type="button" data-goto="auditoria">Nova auditoria</button>
+        </div>
       </div>
-      <div class="pn-kpis">
-        <div class="pn-kpi"><span class="pn-kpi-label">Auditorias</span><strong id="kTotal">0</strong><small id="kLast30">0 nos últimos 30 dias</small></div>
-        <div class="pn-kpi"><span class="pn-kpi-label">Score médio</span><strong id="kAvg">0</strong><small>de 0 a 100</small></div>
-        <div class="pn-kpi"><span class="pn-kpi-label">Alvos distintos</span><strong id="kTargets">0</strong><small>sites e projetos</small></div>
-        <div class="pn-kpi"><span class="pn-kpi-label">Falhas encontradas</span><strong id="kFailed">0</strong><small id="kWarn">0 alertas</small></div>
+      <div class="pn-strip">
+        <div class="pn-strip-main">
+          <span class="pn-kpi-label">Score médio</span>
+          <strong id="kAvg">—</strong>
+          <small id="kAvgDelta">de 0 a 100</small>
+        </div>
+        <div><span class="pn-kpi-label">Achados confirmados</span><strong id="kConfirmed">0</strong><small id="kNeeds">0 a validar</small></div>
+        <div><span class="pn-kpi-label">Alvos</span><strong id="kTargets">0</strong><small id="kScoped">0 no escopo</small></div>
+        <div><span class="pn-kpi-label">Auditorias</span><strong id="kTotal">0</strong><small id="kLast30">0 nos últimos 30 dias</small></div>
+        <div><span class="pn-kpi-label">Agendamentos</span><strong id="kSched">0</strong><small id="kSchedNext">nenhum ativo</small></div>
       </div>
-      <div class="pn-grid-2">
+      <div class="pn-grid-main">
         <div class="pn-card">
-          <h3>Distribuição de notas</h3>
-          <div id="pnGrades" class="pn-bars"></div>
+          <div class="pn-card-head"><h3>Evolução do score</h3><span class="pn-dim" id="pnTrendLabel">últimas 30 auditorias</span></div>
+          <div id="pnTrend" class="pn-chart" role="img" aria-label="Gráfico da evolução do score"></div>
         </div>
         <div class="pn-card">
-          <h3>Últimas auditorias</h3>
+          <div class="pn-card-head"><h3>Achados abertos por veredito</h3><button class="pn-link" type="button" data-goto="achados">Ver achados</button></div>
+          <div id="pnVerdicts" class="pn-verdicts"></div>
+          <h3 class="pn-mt">Por classe de ataque</h3>
+          <div id="pnClasses" class="pn-bars"></div>
+        </div>
+      </div>
+      <div class="pn-grid-2">
+        <div class="pn-card pn-table-wrap">
+          <div class="pn-card-head"><h3>Alvos que pedem atenção</h3><button class="pn-link" type="button" data-goto="alvos">Todos os alvos</button></div>
+          <table class="pn-table pn-table-sm"><thead><tr><th>Alvo</th><th class="pn-num">Score</th><th class="pn-num">Confirmados</th><th class="pn-num">A validar</th><th>Última</th></tr></thead>
+          <tbody id="pnRiskTargets"></tbody></table>
+        </div>
+        <div class="pn-card">
+          <div class="pn-card-head"><h3>Últimas auditorias</h3><button class="pn-link" type="button" data-goto="historico">Histórico</button></div>
           <ul id="pnRecent" class="pn-list"></ul>
+          <h3 class="pn-mt">Alertas das execuções agendadas</h3>
+          <ul id="pnAlerts" class="pn-list"></ul>
+        </div>
+      </div>
+      <div class="pn-card">
+        <h3>Distribuição de notas</h3>
+        <div id="pnGrades" class="pn-bars pn-bars-row"></div>
+      </div>
+    </section>
+
+    <!-- ═══ ABA: ALVOS E ESCOPO ═══ -->
+    <section class="pn-tab" data-tab="alvos" hidden>
+      <div class="pn-head">
+        <div>
+          <h2>Alvos e escopo autorizado</h2>
+          <p class="pn-sub">O escopo registra quais domínios você tem autorização para testar. Agendamentos só rodam para alvos dentro dele.</p>
+        </div>
+      </div>
+      <div class="pn-grid-admin">
+        <form class="pn-card pn-form" id="pnScopeForm">
+          <h3>Adicionar ao escopo</h3>
+          <label>Domínio<input class="pn-input" name="host" placeholder="exemplo.com.br" required autocomplete="off"></label>
+          <label>Responsável pela autorização<input class="pn-input" name="owner" maxlength="160" placeholder="Nome ou empresa que autorizou"></label>
+          <label>Válido até <span class="pn-dim">(opcional)</span><input class="pn-input" name="validUntil" type="date"></label>
+          <label>Observações<textarea class="pn-input" name="note" rows="2" maxlength="500" placeholder="Contrato, janela combinada, restrições"></textarea></label>
+          <label class="pn-check"><input type="checkbox" name="includeSubdomains" checked> Incluir subdomínios</label>
+          <label class="pn-check"><input type="checkbox" name="confirm" required> Confirmo que tenho autorização por escrito para testar este domínio.</label>
+          <button class="pn-btn pn-btn-primary" type="submit">Adicionar</button>
+        </form>
+        <div class="pn-card pn-table-wrap">
+          <h3>Escopo atual</h3>
+          <table class="pn-table pn-table-sm"><thead><tr><th>Domínio</th><th>Responsável</th><th>Validade</th><th></th></tr></thead>
+          <tbody id="pnScopeBody"><tr><td colspan="4" class="pn-empty">Carregando</td></tr></tbody></table>
+        </div>
+      </div>
+      <div class="pn-card pn-table-wrap">
+        <div class="pn-card-head"><h3>Alvos auditados</h3><input type="search" id="pnTargetSearch" class="pn-input pn-search" placeholder="Filtrar alvos"></div>
+        <table class="pn-table"><thead><tr><th>Alvo</th><th>Nota</th><th>Tendência</th><th class="pn-num">Auditorias</th><th>Última</th><th>Escopo</th><th></th></tr></thead>
+        <tbody id="pnTargetsBody"><tr><td colspan="7" class="pn-empty">Carregando</td></tr></tbody></table>
+      </div>
+    </section>
+
+    <!-- ═══ ABA: ACHADOS ═══ -->
+    <section class="pn-tab" data-tab="achados" hidden>
+      <div class="pn-head">
+        <div>
+          <h2>Achados</h2>
+          <p class="pn-sub">Achados da última auditoria de cada alvo, já reverificados. Marque o andamento de cada um: o status fica salvo e vale para as próximas auditorias.</p>
+        </div>
+        <button class="pn-btn" type="button" id="pnFindCsv">Exportar CSV</button>
+      </div>
+      <div class="pn-filters" id="pnFindFilters">
+        <select class="pn-input" id="fVerdict"><option value="">Todos os vereditos</option><option value="confirmed">Confirmados</option><option value="needs_validation">A validar</option><option value="hardening">Hardening</option></select>
+        <select class="pn-input" id="fStatus"><option value="ativos">Abertos e em correção</option><option value="">Todos os status</option><option value="aberto">Aberto</option><option value="em_correcao">Em correção</option><option value="corrigido">Corrigido</option><option value="risco_aceito">Risco aceito</option><option value="falso_positivo">Falso positivo</option></select>
+        <select class="pn-input" id="fTarget"><option value="">Todos os alvos</option></select>
+        <input type="search" class="pn-input pn-search" id="fText" placeholder="Buscar por check, classe ou CWE">
+      </div>
+      <div class="pn-card pn-table-wrap">
+        <table class="pn-table"><thead><tr><th>Veredito</th><th>Achado</th><th>Alvo</th><th>Classe</th><th>Visto desde</th><th>Status</th></tr></thead>
+        <tbody id="pnFindBody"><tr><td colspan="6" class="pn-empty">Carregando</td></tr></tbody></table>
+      </div>
+    </section>
+
+    <!-- ═══ ABA: AGENDAMENTOS ═══ -->
+    <section class="pn-tab" data-tab="agenda" hidden>
+      <div class="pn-head">
+        <div>
+          <h2>Agendamentos</h2>
+          <p class="pn-sub">Auditorias recorrentes no perfil seguro para produção. Se surgir um achado novo em relação à execução anterior, ele aparece nos alertas da visão geral.</p>
+        </div>
+      </div>
+      <div class="pn-grid-admin">
+        <form class="pn-card pn-form" id="pnSchedForm">
+          <h3>Novo agendamento</h3>
+          <label>Alvo<input class="pn-input" name="url" placeholder="https://exemplo.com.br" required list="pnTargetList" autocomplete="off"></label>
+          <datalist id="pnTargetList"></datalist>
+          <label>Frequência<select class="pn-input" name="frequency"><option value="daily">Diária</option><option value="weekly" selected>Semanal</option><option value="monthly">Mensal</option></select></label>
+          <label>Horário (Brasília)<select class="pn-input" name="hour" id="pnSchedHour"></select></label>
+          <p class="pn-dim" id="pnSafeNote">Ficam de fora: teste de carga, força bruta, Hydra, DoS avançado, portas, subdomínios e smuggling.</p>
+          <button class="pn-btn pn-btn-primary" type="submit">Agendar</button>
+        </form>
+        <div class="pn-card pn-table-wrap">
+          <h3>Agendados</h3>
+          <table class="pn-table pn-table-sm"><thead><tr><th>Alvo</th><th>Frequência</th><th>Próxima</th><th>Última execução</th><th></th></tr></thead>
+          <tbody id="pnSchedBody"><tr><td colspan="5" class="pn-empty">Carregando</td></tr></tbody></table>
         </div>
       </div>
     </section>
@@ -258,16 +272,37 @@
       <div class="pn-head">
         <div>
           <h2>Histórico de auditorias</h2>
-          <p class="pn-sub">Relatórios salvos. Abra, exporte ou exclua.</p>
+          <p class="pn-sub">Relatórios salvos. Marque duas auditorias para comparar.</p>
         </div>
-        <input type="search" id="pnHistSearch" class="pn-input pn-search" placeholder="Filtrar por URL">
+        <div class="pn-head-actions">
+          <input type="search" id="pnHistSearch" class="pn-input pn-search" placeholder="Filtrar por URL">
+          <select id="pnHistGrade" class="pn-input"><option value="">Todas as notas</option><option>A</option><option>B</option><option>C</option><option>D</option><option>F</option></select>
+          <button class="pn-btn" type="button" id="pnHistCsv">Exportar CSV</button>
+          <button class="pn-btn pn-btn-primary" type="button" id="pnHistCompare" disabled>Comparar selecionadas</button>
+        </div>
       </div>
       <div class="pn-card pn-table-wrap">
         <table class="pn-table">
-          <thead><tr><th>Data</th><th>Alvo</th><th>Nota</th><th>Checks</th><th>Falhas</th><th class="pn-col-user pn-admin-only" hidden>Usuário</th><th></th></tr></thead>
-          <tbody id="pnHistBody"><tr><td colspan="7" class="pn-empty">Carregando</td></tr></tbody>
+          <thead><tr><th class="pn-cb"></th><th>Data</th><th>Alvo</th><th>Nota</th><th>Checks</th><th>Falhas</th><th class="pn-col-user pn-admin-only" hidden>Usuário</th><th></th></tr></thead>
+          <tbody id="pnHistBody"><tr><td colspan="8" class="pn-empty">Carregando</td></tr></tbody>
         </table>
       </div>
+    </section>
+
+    <!-- ═══ ABA: COMPARAR ═══ -->
+    <section class="pn-tab" data-tab="comparar" hidden>
+      <div class="pn-head">
+        <div>
+          <h2>Comparar auditorias</h2>
+          <p class="pn-sub">Mostra o que apareceu, o que foi corrigido e o que continua entre duas auditorias. Use para conferir se uma correção funcionou (reteste).</p>
+        </div>
+      </div>
+      <form class="pn-card pn-compare-form" id="pnCmpForm">
+        <label>Antes<select class="pn-input" id="cmpA"></select></label>
+        <label>Depois<select class="pn-input" id="cmpB"></select></label>
+        <button class="pn-btn pn-btn-primary" type="submit">Comparar</button>
+      </form>
+      <div id="pnCmpResult"><p class="pn-empty">Escolha duas auditorias do mesmo alvo.</p></div>
     </section>
 
     <!-- ═══ ABA: CÓDIGO E DEPENDÊNCIAS ═══ -->
@@ -409,14 +444,17 @@
     <!-- ═══ ABA: AUDITORIA (console) ═══ -->
     <div class="pn-tab" data-tab="auditoria">
     <!-- Divider before input form -->
-    <div class="section-divider">
-      <span>🔍 INICIAR NOVA AUDITORIA</span>
+    <div class="pn-head">
+      <div>
+        <h2>Nova auditoria</h2>
+        <p class="pn-sub">Varredura externa com reverificação dos achados. Use só em sistemas que você tem autorização para testar.</p>
+      </div>
     </div>
 
     <!-- Input Section -->
     <section class="input-section">
       <div class="input-group">
-        <label for="projectUrl">URL do Site / Aplicação Web</label>
+        <label for="projectUrl">Endereço do alvo</label>
         <div class="input-row">
           <input 
             type="text" 
@@ -429,11 +467,18 @@
               <circle cx="11" cy="11" r="8"/>
               <path d="M21 21l-4.35-4.35"/>
             </svg>
-            Iniciar Auditoria
+            Iniciar auditoria
           </button>
         </div>
       </div>
 
+      <fieldset class="pn-profile" id="pnProfile">
+        <legend>Perfil da varredura</legend>
+        <label><input type="radio" name="pnProfile" value="seguro" checked><span><b>Seguro para produção</b><small>Sem teste de carga, força bruta, varredura de portas ou subdomínios.</small></span></label>
+        <label><input type="radio" name="pnProfile" value="completo"><span><b>Completo</b><small>Liga os módulos de carga e credenciais. Só em laboratório ou janela combinada.</small></span></label>
+        <label><input type="radio" name="pnProfile" value="custom"><span><b>Personalizado</b><small>Você escolhe cada módulo em Parâmetros avançados.</small></span></label>
+      </fieldset>
+      <div class="pn-scope-hint" id="pnScopeHint" hidden></div>
       <!-- Advanced options toggle -->
       <details class="advanced-section">
         <summary class="advanced-toggle">
@@ -450,41 +495,41 @@
           </div>
           <div class="check-grid">
             <label class="check-item"><input type="checkbox" id="chkREST" checked> REST API</label>
-            <label class="check-item"><input type="checkbox" id="chkRPC" checked> RPC Functions</label>
+            <label class="check-item"><input type="checkbox" id="chkRPC" checked> Funções RPC</label>
             <label class="check-item"><input type="checkbox" id="chkGraphQL" checked> GraphQL</label>
             <label class="check-item"><input type="checkbox" id="chkStorage" checked> Storage</label>
             <label class="check-item"><input type="checkbox" id="chkEdge" checked> Edge Functions</label>
             <label class="check-item"><input type="checkbox" id="chkRealtime" checked> Realtime</label>
             <label class="check-item"><input type="checkbox" id="chkAuth" checked> Auth</label>
-            <label class="check-item"><input type="checkbox" id="chkEnv" checked> .env Exposure</label>
-            <label class="check-item"><input type="checkbox" id="chkRLS" checked> RLS Check</label>
-            <label class="check-item"><input type="checkbox" id="chkCORS" checked> CORS Headers</label>
+            <label class="check-item"><input type="checkbox" id="chkEnv" checked> Exposição do .env</label>
+            <label class="check-item"><input type="checkbox" id="chkRLS" checked> RLS</label>
+            <label class="check-item"><input type="checkbox" id="chkCORS" checked> CORS</label>
           </div>
           <div class="deep-scan-divider">
-            <span>🔬 Deep Analysis Modules</span>
+            <span>Análise aprofundada</span>
           </div>
           <div class="check-grid deep-grid">
-            <label class="check-item deep"><input type="checkbox" id="chkDeepSource" checked> 🔍 Source Code Analysis</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepRoutes" checked> 🗺️ Hidden Routes</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepVuln" checked> 🛡️ Vulnerability Scanner</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepSensitive" checked> 🔐 Sensitive Data</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepErrors" checked> 🐛 Error Detector</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepRLS" checked> 🔒 Deep RLS Check</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepRESTRPC" checked> 🔓 REST/RPC Leak</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepEdge" checked> ⚡ Edge Role Control</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepBundleKeys" checked> 🔑 Bundle Key Scan</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepStorage" checked> 📦 Deep Storage Abuse</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepCredPII" checked> 🕵️ Credential & PII</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepSource" checked> Código-fonte público</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepRoutes" checked> Rotas ocultas</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepVuln" checked> Scanner de vulnerabilidades</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepSensitive" checked> Dados sensíveis</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepErrors" checked> Erros e stack traces</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepRLS" checked> RLS aprofundado</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepRESTRPC" checked> Vazamento REST/RPC</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepEdge" checked> Papéis nas Edge Functions</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepBundleKeys" checked> Chaves no bundle</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepStorage" checked> Abuso de Storage</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepCredPII" checked> Credenciais e dados pessoais</label>
           </div>
           <div class="role-mode">
-            <span class="role-label">Mode:</span>
-            <label class="radio-item"><input type="radio" name="roleMode" value="guest" checked> GUEST only</label>
-            <label class="radio-item"><input type="radio" name="roleMode" value="both"> GUEST vs USER</label>
+            <span class="role-label">Perspectiva:</span>
+            <label class="radio-item"><input type="radio" name="roleMode" value="guest" checked> Só visitante</label>
+            <label class="radio-item"><input type="radio" name="roleMode" value="both"> Visitante x usuário logado</label>
           </div>
 
           <!-- Advanced Configuration -->
           <div class="deep-scan-divider">
-            <span>⚙️ Configuração Avançada</span>
+            <span>Configuração da varredura</span>
           </div>
           <div class="adv-config-grid">
             <div class="adv-config-item">
@@ -505,7 +550,7 @@
               <input type="number" id="reqDelay" value="0" min="0" max="5000" step="100">
             </div>
             <div class="adv-config-item">
-              <label for="bearerToken">Bearer Token (User Mode)</label>
+              <label for="bearerToken">Bearer token (usuário logado)</label>
               <input type="text" id="bearerToken" placeholder="eyJhbGci..." spellcheck="false">
             </div>
           </div>
@@ -514,20 +559,20 @@
             <textarea id="customHeaders" rows="2" placeholder='{"X-Custom-Header": "valor", "Cookie": "session=abc"}'></textarea>
           </div>
           <div class="check-grid deep-grid" style="margin-top:0.75rem">
-            <label class="check-item deep"><input type="checkbox" id="chkPortScan" checked> 🔌 Port Scan</label>
-            <label class="check-item deep"><input type="checkbox" id="chkHTTPSmuggling"> 🚇 HTTP Smuggling</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDDoS" checked> 🌐 DDoS/DoS Resilience</label>
-            <label class="check-item deep"><input type="checkbox" id="chkBruteForce" checked> 🔓 Brute Force Check</label>
-            <label class="check-item deep"><input type="checkbox" id="chkSecurityHeaders" checked> 🛡️ Security Headers</label>
-            <label class="check-item deep"><input type="checkbox" id="chkSSL" checked> 🔒 Análise SSL/TLS</label>
-            <label class="check-item deep"><input type="checkbox" id="chkGitExposure" checked> 🔍 Git Exposure Check</label>
-            <label class="check-item deep"><input type="checkbox" id="chkOpenRedirect" checked> 🔗 Open Redirect</label>
-            <label class="check-item deep"><input type="checkbox" id="chkHydra" checked> 🔱 Hydra Credential Attack</label>
-            <label class="check-item deep"><input type="checkbox" id="chkTailscale" checked> 🕸️ Tailscale/VPN/Network</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDosAdvanced" checked> 🌊 DoS Avançado (Slowloris/ReDoS)</label>
-            <label class="check-item deep"><input type="checkbox" id="chkSubdomains"> 🌐 Scan Subdomínios</label>
-            <label class="check-item deep"><input type="checkbox" id="chkScreenshot"> 📸 Screenshots (Puppeteer)</label>
-            <label class="check-item deep"><input type="checkbox" id="chkPassive"> 👁️ Modo Passivo (sem writes)</label>
+            <label class="check-item deep"><input type="checkbox" id="chkPortScan" checked> Varredura de portas</label>
+            <label class="check-item deep"><input type="checkbox" id="chkHTTPSmuggling"> HTTP request smuggling</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDDoS" checked> Resiliência a DDoS/DoS</label>
+            <label class="check-item deep"><input type="checkbox" id="chkBruteForce" checked> Força bruta no login</label>
+            <label class="check-item deep"><input type="checkbox" id="chkSecurityHeaders" checked> Headers de segurança</label>
+            <label class="check-item deep"><input type="checkbox" id="chkSSL" checked> SSL/TLS</label>
+            <label class="check-item deep"><input type="checkbox" id="chkGitExposure" checked> Exposição do .git</label>
+            <label class="check-item deep"><input type="checkbox" id="chkOpenRedirect" checked> Redirect aberto</label>
+            <label class="check-item deep"><input type="checkbox" id="chkHydra" checked> Hydra (teste de credenciais)</label>
+            <label class="check-item deep"><input type="checkbox" id="chkTailscale" checked> Tailscale, VPN e rede</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDosAdvanced" checked> DoS avançado (Slowloris, ReDoS)</label>
+            <label class="check-item deep"><input type="checkbox" id="chkSubdomains"> Subdomínios</label>
+            <label class="check-item deep"><input type="checkbox" id="chkScreenshot"> Capturas de tela</label>
+            <label class="check-item deep"><input type="checkbox" id="chkPassive"> Modo passivo (sem escrita)</label>
           </div>
           <div class="adv-config-full">
             <label for="customWordlist">Wordlist de Rotas (uma por linha)</label>
@@ -540,11 +585,11 @@
     <!-- Console Output -->
     <section class="console-section">
       <div class="console-header">
-        <div class="console-url" id="consoleUrl">scan://idle</div>
+        <div class="console-url" id="consoleUrl">console</div>
         <div class="console-controls">
           <div class="status-indicator" id="statusIndicator">
             <span class="status-dot idle"></span>
-            <span id="statusText">Idle</span>
+            <span id="statusText">Pronto</span>
           </div>
           <button class="btn-icon" onclick="copyLogs()" title="Copy logs">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
@@ -570,15 +615,161 @@
       <div class="console-output" id="consoleOutput">
           <div class="console-line info">
             <span class="line-prefix">[INFO]</span>
-            <span>Supabase Guard v3.2 — Pronto para auditoria.</span>
+            <span>Console pronto. Os passos da auditoria aparecem aqui.</span>
           </div>
         <div class="console-line info">
           <span class="line-prefix">[INFO]</span>
-          <span>Insira a URL do site ou aplicação web e clique em "Iniciar Auditoria". Use apenas em sistemas que você tem autorização para testar.</span>
+          <span>Informe o endereço do alvo e clique em Iniciar auditoria.</span>
         </div>
         <div class="console-cursor">█</div>
       </div>
     </section>
+
+<!-- ═══ ACTIONS SIDEBAR (fixed left, shown after audit) ══════════ -->
+  <aside class="actions-sidebar" id="actionsSidebar">
+    <div class="asb-header">
+      <span class="asb-title">Relatórios e próximas ações</span>
+      <button class="asb-toggle" id="asbToggle" onclick="toggleActionsSidebar()" title="Minimizar painel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="asb-list" id="asbList">
+
+      <!-- Grupo: Exportar -->
+      <div class="asb-group-label">Exportar</div>
+      <button class="asb-btn" onclick="downloadReportPDF()" title="Download PDF">
+        <span class="asb-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </span>
+        <span class="asb-label">Download PDF</span>
+      </button>
+      <button class="asb-btn" onclick="downloadReportHTML()" title="Download HTML">
+        <span class="asb-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <polyline points="16 18 22 12 16 6"/>
+            <polyline points="8 6 2 12 8 18"/>
+          </svg>
+        </span>
+        <span class="asb-label">Download HTML</span>
+      </button>
+      <button class="asb-btn" onclick="downloadReport()" title="Download JSON">
+        <span class="asb-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </span>
+        <span class="asb-label">Download JSON</span>
+      </button>
+      <button class="asb-btn" id="btnScrape" onclick="downloadSourceCode()" title="Download Código-Fonte">
+        <span class="asb-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M4 17l6-6-6-6"/>
+            <path d="M12 19h8"/>
+          </svg>
+        </span>
+        <span class="asb-label">Código-Fonte (ZIP)</span>
+      </button>
+
+      <div class="asb-divider"></div>
+
+      <!-- Grupo: Visualizar -->
+      <div class="asb-group-label">Visualizar</div>
+      <button class="asb-btn" onclick="viewReportHTML()" title="Relatório Completo">
+        <span class="asb-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </span>
+        <span class="asb-label">Relatório Completo</span>
+      </button>
+      <button class="asb-btn" onclick="viewAuditPage()" title="Dashboard da Auditoria">
+        <span class="asb-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </span>
+        <span class="asb-label">Dashboard</span>
+      </button>
+
+      <div class="asb-divider"></div>
+
+      <!-- Grupo: Ferramentas -->
+      <div class="asb-group-label">Ferramentas</div>
+      <button class="asb-btn" id="btnAIChat" onclick="showAIChat()" title="Chat com IA">
+        <span class="asb-icon">🤖</span>
+        <span class="asb-label">Chat com IA</span>
+      </button>
+      <button class="asb-btn" id="btnChecklist" onclick="openChecklist()" style="display:none" title="Checklist do Cliente">
+        <span class="asb-icon">📋</span>
+        <span class="asb-label">Checklist Cliente</span>
+      </button>
+      <button class="asb-btn" id="btnChecklistExport" onclick="downloadChecklistHTML()" style="display:none" title="Exportar Checklist">
+        <span class="asb-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </span>
+        <span class="asb-label">Exportar Checklist</span>
+      </button>
+      <button class="asb-btn" id="btnISO" onclick="openISO()" style="display:none" title="Conformidade ISO">
+        <span class="asb-icon">🏅</span>
+        <span class="asb-label">Conformidade ISO</span>
+      </button>
+      <button class="asb-btn" id="btnBugBounty" onclick="openBugBounty()" style="display:none" title="Bug Bounty Report">
+        <span class="asb-icon">🐛</span>
+        <span class="asb-label">Bug Bounty Report</span>
+      </button>
+      <button class="asb-btn" id="btnConsulting" onclick="openConsulting()" style="display:none" title="Proposta de Consultoria">
+        <span class="asb-icon">📄</span>
+        <span class="asb-label">Proposta Consultoria</span>
+      </button>
+      <button class="asb-btn" id="btnPythonScripts" onclick="openScriptsPage()" style="display:none" title="Scripts Python">
+        <span class="asb-icon">🐍</span>
+        <span class="asb-label">Scripts Python</span>
+      </button>
+      <button class="asb-btn asb-btn-terminal" id="btnTerminal" onclick="openTerminal()" style="display:none" title="Terminal de Segurança">
+        <span class="asb-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <polyline points="4 17 10 11 4 5"/>
+            <line x1="12" y1="19" x2="20" y2="19"/>
+          </svg>
+        </span>
+        <span class="asb-label">Terminal Segurança</span>
+      </button>
+      <button class="asb-btn asb-btn-osint" id="btnOSINT" onclick="startOSINT()" style="display:none" title="Varredura OSINT — Pegada Digital">
+        <span class="asb-icon">🌐</span>
+        <span class="asb-label">Varredura OSINT</span>
+      </button>
+      <button class="asb-btn" id="btnDarkWeb" onclick="openDarkWeb()" style="display:none" title="Inteligência Dark Web / Deep Web">
+        <span class="asb-icon" id="btnDarkWebIcon">🕸️</span>
+        <span class="asb-label" id="btnDarkWebLabel">Dark Web Intel</span>
+      </button>
+      <button class="asb-btn asb-btn-credentials" id="btnCredentials" onclick="openCredentials()" style="display:none" title="Credenciais Expostas & Metadados">
+        <span class="asb-icon">🔑</span>
+        <span class="asb-label">Credenciais Expostas</span>
+      </button>
+      <button class="asb-btn asb-btn-ddos" id="btnDDoS" onclick="openDDoS()" style="display:none" title="Teste de Resiliência DDoS">
+        <span class="asb-icon">⚡</span>
+        <span class="asb-label">Teste DDoS</span>
+      </button>
+      <button class="asb-btn asb-btn-bruteforce" id="btnBruteforce" onclick="openBruteforce()" style="display:none" title="Teste de Força Bruta — Login">
+        <span class="asb-icon">🔓</span>
+        <span class="asb-label">Força Bruta</span>
+      </button>
+
+    </nav>
+  </aside>
 
     <!-- Audit Results Layout: routes sidebar (left) + main content (right) -->
     <div class="audit-layout" id="auditLayout">
@@ -825,8 +1016,17 @@
       </div>
     </section>
 
-    <!-- Footer -->
     </div><!-- /aba auditoria -->
+    </main>
+  </div>
+</div>
+
+  <div class="pn-cmd" id="pnCmd" hidden>
+    <div class="pn-cmd-box" role="dialog" aria-modal="true" aria-label="Buscar ou ir para">
+      <input class="pn-cmd-input" id="pnCmdInput" placeholder="Ir para uma seção, alvo ou auditoria" autocomplete="off">
+      <ul class="pn-cmd-list" id="pnCmdList" role="listbox"></ul>
+      <p class="pn-cmd-foot"><kbd>↑</kbd><kbd>↓</kbd> navegar <kbd>Enter</kbd> abrir <kbd>Esc</kbd> fechar</p>
+    </div>
   </div>
 
   <!-- Modals -->
@@ -846,151 +1046,7 @@
     </svg>
   </button>
 
-  <!-- ═══ ACTIONS SIDEBAR (fixed left, shown after audit) ══════════ -->
-  <aside class="actions-sidebar" id="actionsSidebar">
-    <div class="asb-header">
-      <span class="asb-title">RELATÓRIOS</span>
-      <button class="asb-toggle" id="asbToggle" onclick="toggleActionsSidebar()" title="Minimizar painel">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14">
-          <polyline points="15 18 9 12 15 6"/>
-        </svg>
-      </button>
-    </div>
 
-    <nav class="asb-list" id="asbList">
-
-      <!-- Grupo: Exportar -->
-      <div class="asb-group-label">Exportar</div>
-      <button class="asb-btn" onclick="downloadReportPDF()" title="Download PDF">
-        <span class="asb-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-          </svg>
-        </span>
-        <span class="asb-label">Download PDF</span>
-      </button>
-      <button class="asb-btn" onclick="downloadReportHTML()" title="Download HTML">
-        <span class="asb-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <polyline points="16 18 22 12 16 6"/>
-            <polyline points="8 6 2 12 8 18"/>
-          </svg>
-        </span>
-        <span class="asb-label">Download HTML</span>
-      </button>
-      <button class="asb-btn" onclick="downloadReport()" title="Download JSON">
-        <span class="asb-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-        </span>
-        <span class="asb-label">Download JSON</span>
-      </button>
-      <button class="asb-btn" id="btnScrape" onclick="downloadSourceCode()" title="Download Código-Fonte">
-        <span class="asb-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <path d="M4 17l6-6-6-6"/>
-            <path d="M12 19h8"/>
-          </svg>
-        </span>
-        <span class="asb-label">Código-Fonte (ZIP)</span>
-      </button>
-
-      <div class="asb-divider"></div>
-
-      <!-- Grupo: Visualizar -->
-      <div class="asb-group-label">Visualizar</div>
-      <button class="asb-btn" onclick="viewReportHTML()" title="Relatório Completo">
-        <span class="asb-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-            <circle cx="12" cy="12" r="3"/>
-          </svg>
-        </span>
-        <span class="asb-label">Relatório Completo</span>
-      </button>
-      <button class="asb-btn" onclick="viewAuditPage()" title="Dashboard da Auditoria">
-        <span class="asb-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          </svg>
-        </span>
-        <span class="asb-label">Dashboard</span>
-      </button>
-
-      <div class="asb-divider"></div>
-
-      <!-- Grupo: Ferramentas -->
-      <div class="asb-group-label">Ferramentas</div>
-      <button class="asb-btn" id="btnAIChat" onclick="showAIChat()" title="Chat com IA">
-        <span class="asb-icon">🤖</span>
-        <span class="asb-label">Chat com IA</span>
-      </button>
-      <button class="asb-btn" id="btnChecklist" onclick="openChecklist()" style="display:none" title="Checklist do Cliente">
-        <span class="asb-icon">📋</span>
-        <span class="asb-label">Checklist Cliente</span>
-      </button>
-      <button class="asb-btn" id="btnChecklistExport" onclick="downloadChecklistHTML()" style="display:none" title="Exportar Checklist">
-        <span class="asb-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-        </span>
-        <span class="asb-label">Exportar Checklist</span>
-      </button>
-      <button class="asb-btn" id="btnISO" onclick="openISO()" style="display:none" title="Conformidade ISO">
-        <span class="asb-icon">🏅</span>
-        <span class="asb-label">Conformidade ISO</span>
-      </button>
-      <button class="asb-btn" id="btnBugBounty" onclick="openBugBounty()" style="display:none" title="Bug Bounty Report">
-        <span class="asb-icon">🐛</span>
-        <span class="asb-label">Bug Bounty Report</span>
-      </button>
-      <button class="asb-btn" id="btnConsulting" onclick="openConsulting()" style="display:none" title="Proposta de Consultoria">
-        <span class="asb-icon">📄</span>
-        <span class="asb-label">Proposta Consultoria</span>
-      </button>
-      <button class="asb-btn" id="btnPythonScripts" onclick="openScriptsPage()" style="display:none" title="Scripts Python">
-        <span class="asb-icon">🐍</span>
-        <span class="asb-label">Scripts Python</span>
-      </button>
-      <button class="asb-btn asb-btn-terminal" id="btnTerminal" onclick="openTerminal()" style="display:none" title="Terminal de Segurança">
-        <span class="asb-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <polyline points="4 17 10 11 4 5"/>
-            <line x1="12" y1="19" x2="20" y2="19"/>
-          </svg>
-        </span>
-        <span class="asb-label">Terminal Segurança</span>
-      </button>
-      <button class="asb-btn asb-btn-osint" id="btnOSINT" onclick="startOSINT()" style="display:none" title="Varredura OSINT — Pegada Digital">
-        <span class="asb-icon">🌐</span>
-        <span class="asb-label">Varredura OSINT</span>
-      </button>
-      <button class="asb-btn" id="btnDarkWeb" onclick="openDarkWeb()" style="display:none" title="Inteligência Dark Web / Deep Web">
-        <span class="asb-icon" id="btnDarkWebIcon">🕸️</span>
-        <span class="asb-label" id="btnDarkWebLabel">Dark Web Intel</span>
-      </button>
-      <button class="asb-btn asb-btn-credentials" id="btnCredentials" onclick="openCredentials()" style="display:none" title="Credenciais Expostas & Metadados">
-        <span class="asb-icon">🔑</span>
-        <span class="asb-label">Credenciais Expostas</span>
-      </button>
-      <button class="asb-btn asb-btn-ddos" id="btnDDoS" onclick="openDDoS()" style="display:none" title="Teste de Resiliência DDoS">
-        <span class="asb-icon">⚡</span>
-        <span class="asb-label">Teste DDoS</span>
-      </button>
-      <button class="asb-btn asb-btn-bruteforce" id="btnBruteforce" onclick="openBruteforce()" style="display:none" title="Teste de Força Bruta — Login">
-        <span class="asb-icon">🔓</span>
-        <span class="asb-label">Força Bruta</span>
-      </button>
-
-    </nav>
-  </aside>
 
   <!-- Toast notification container -->
   <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
