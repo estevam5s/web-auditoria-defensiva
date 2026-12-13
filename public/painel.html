@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel de Auditoria — Supabase Guard</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Scanner de segurança web defensivo: detecta exposição de dados, credenciais em código-fonte, vulnerabilidades de API, headers inseguros, injeções e muito mais.">
+  <meta name="theme-color" content="#00d4ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Supabase Guard">
+  
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%2300d4ff'/><stop offset='100%25' stop-color='%23a855f7'/></linearGradient></defs><path d='M200,40 C280,40 320,80 320,160 C320,240 280,320 200,360 C120,320 80,240 80,160 C80,80 120,40 200,40 Z' fill='none' stroke='url(%23g)' stroke-width='12'/><path d='M150,160 L190,200 L260,120' fill='none' stroke='%2300ff9f' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%2300d4ff'/><stop offset='100%25' stop-color='%23a855f7'/></linearGradient></defs><path d='M200,40 C280,40 320,80 320,160 C320,240 280,320 200,360 C120,320 80,240 80,160 C80,80 120,40 200,40 Z' fill='none' stroke='url(%23g)' stroke-width='12'/><path d='M150,160 L190,200 L260,120' fill='none' stroke='%2300ff9f' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/panel.css">
+</head>
+<body>
+  <!-- Matrix binary rain canvas -->
+  <canvas id="matrixCanvas"></canvas>
+
+  <!-- Scanlines overlay -->
+  <div class="scanlines"></div>
+
+  <!-- Background grid -->
+  <div class="grid-bg"></div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-brand">
+        <div class="shield-icon">
+          <svg viewBox="0 0 100 100" width="54" height="54">
+            <defs>
+              <linearGradient id="sgOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00d4ff"/>
+                <stop offset="50%" stop-color="#00ff9f"/>
+                <stop offset="100%" stop-color="#a855f7"/>
+              </linearGradient>
+              <linearGradient id="sgFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#a855f7" stop-opacity="0.06"/>
+              </linearGradient>
+              <linearGradient id="sgInner" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00ff9f"/>
+                <stop offset="100%" stop-color="#00d4ff"/>
+              </linearGradient>
+              <filter id="sgGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="sgGlowSm" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="1.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <!-- Shield body fill -->
+            <path d="M50,5 L90,20 L90,54 C90,76 72,91 50,97 C28,91 10,76 10,54 L10,20 Z"
+                  fill="url(#sgFill)"
+                  stroke="url(#sgOuter)"
+                  stroke-width="2.5"
+                  stroke-linejoin="round"
+                  filter="url(#sgGlow)"/>
+
+            <!-- Inner shield border -->
+            <path d="M50,13 L82,25 L82,54 C82,72 66,85 50,90 C34,85 18,72 18,54 L18,25 Z"
+                  fill="none"
+                  stroke="rgba(0,212,255,0.2)"
+                  stroke-width="1"
+                  stroke-linejoin="round"/>
+
+            <!-- Scan ring outer -->
+            <circle cx="50" cy="52" r="20"
+                    fill="none"
+                    stroke="rgba(0,212,255,0.22)"
+                    stroke-width="1"
+                    stroke-dasharray="4 3"/>
+
+            <!-- Scan ring inner -->
+            <circle cx="50" cy="52" r="12"
+                    fill="none"
+                    stroke="rgba(0,255,159,0.2)"
+                    stroke-width="0.8"/>
+
+            <!-- Crosshair lines -->
+            <line x1="50" y1="36" x2="50" y2="44" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round" filter="url(#sgGlowSm)"/>
+            <line x1="50" y1="60" x2="50" y2="68" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round" filter="url(#sgGlowSm)"/>
+            <line x1="34" y1="52" x2="42" y2="52" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round" filter="url(#sgGlowSm)"/>
+            <line x1="58" y1="52" x2="66" y2="52" stroke="#00d4ff" stroke-width="1.5" stroke-linecap="round" filter="url(#sgGlowSm)"/>
+
+            <!-- Corner tick marks on inner shield -->
+            <line x1="26" y1="30" x2="32" y2="30" stroke="rgba(0,212,255,0.5)" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="26" y1="30" x2="26" y2="36" stroke="rgba(0,212,255,0.5)" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="74" y1="30" x2="68" y2="30" stroke="rgba(0,212,255,0.5)" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="74" y1="30" x2="74" y2="36" stroke="rgba(0,212,255,0.5)" stroke-width="1.2" stroke-linecap="round"/>
+
+            <!-- Center dot -->
+            <circle cx="50" cy="52" r="3.5"
+                    fill="url(#sgInner)"
+                    filter="url(#sgGlowSm)"/>
+            <circle cx="50" cy="52" r="1.5" fill="#fff" opacity="0.9"/>
+          </svg>
+        </div>
+        <div>
+          <h1>SUPABASE <span class="text-accent">GUARD</span></h1>
+          <p class="subtitle">DEFENSIVE AUDIT CONSOLE</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="badge">v3.3.0</span>
+        <span class="badge">Engine: Node.js</span>
+        <span class="badge">Evidence: SHA-256</span>
+        <span class="badge badge-ai" onclick="showAIChat()" style="cursor:pointer;">🤖 AI: Grok</span>
+        <span class="badge badge-bounty" onclick="openBugBounty()" style="cursor:pointer;">🐛 Bug Bounty</span>
+        <a class="badge badge-academy" href="/learn" style="cursor:pointer;text-decoration:none;">🎓 Academia</a>
+
+        <div class="pn-user" id="pnUser">
+          <button class="pn-user-btn" id="pnUserBtn" type="button" aria-haspopup="true" aria-expanded="false">
+            <span class="pn-avatar" id="pnAvatar">··</span>
+            <span class="pn-user-meta"><span id="pnUserName">Carregando</span><small id="pnUserRole"></small></span>
+          </button>
+          <div class="pn-user-menu" id="pnUserMenu" hidden>
+            <button type="button" data-goto="conta">Minha conta</button>
+            <button type="button" data-goto="admin" class="pn-admin-only" hidden>Administração</button>
+            <button type="button" id="pnLogout" class="pn-danger">Sair</button>
+          </div>
+        </div>
+
+        <!-- Notification Bell -->
+        <div class="notif-bell-wrap" id="notifBellWrap">
+          <button class="notif-bell-btn" id="notifBellBtn" onclick="toggleNotifPanel()" title="Notificações e Sons">
+            <svg id="notifBellIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="notif-bell-dot" id="notifBellDot" style="display:none;"></span>
+          </button>
+
+          <!-- Notification Settings Popover -->
+          <div class="notif-panel" id="notifPanel" style="display:none;">
+            <div class="notif-panel-header">
+              <span>🔔 Notificações</span>
+              <button class="notif-panel-close" onclick="toggleNotifPanel()">✕</button>
+            </div>
+
+            <div class="notif-row">
+              <div class="notif-row-info">
+                <span class="notif-row-label">Notificações do Sistema</span>
+                <span class="notif-row-sub" id="notifPermText">Clique para ativar</span>
+              </div>
+              <label class="notif-toggle">
+                <input type="checkbox" id="chkNotifSystem" onchange="onNotifSystemToggle(this)">
+                <span class="notif-toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="notif-row">
+              <div class="notif-row-info">
+                <span class="notif-row-label">Sons de Alerta</span>
+                <span class="notif-row-sub">Início, conclusão e erros</span>
+              </div>
+              <label class="notif-toggle">
+                <input type="checkbox" id="chkNotifSound" onchange="onNotifSoundToggle(this)" checked>
+                <span class="notif-toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="notif-row notif-vol-row" id="notifVolRow">
+              <span class="notif-row-label">Volume</span>
+              <input type="range" id="notifVolume" min="0" max="100" value="60" class="notif-vol-slider" oninput="onVolumeChange(this)">
+              <span class="notif-vol-val" id="notifVolVal">60%</span>
+            </div>
+
+            <div class="notif-preview-row">
+              <button class="notif-preview-btn" onclick="notifPreview('start')" title="Testar som de início">
+                <span>▶</span> Início
+              </button>
+              <button class="notif-preview-btn" onclick="notifPreview('complete')" title="Testar som de conclusão">
+                <span>▶</span> Concluído
+              </button>
+              <button class="notif-preview-btn" onclick="notifPreview('error')" title="Testar som de erro">
+                <span>▶</span> Erro
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-install" id="btnInstall" onclick="installApp()" style="display: none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Instalar App
+        </button>
+      </div>
+    </header>
+
+
+    <!-- ═══ NAVEGAÇÃO DO PAINEL ═══ -->
+    <nav class="pn-nav" id="pnNav" aria-label="Seções do painel">
+      <button type="button" class="pn-nav-btn" data-goto="auditoria">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>Nova auditoria
+      </button>
+      <button type="button" class="pn-nav-btn" data-goto="visao">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Visão geral
+      </button>
+      <button type="button" class="pn-nav-btn" data-goto="historico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>Histórico
+      </button>
+      <button type="button" class="pn-nav-btn" data-goto="ferramentas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Ferramentas
+      </button>
+      <button type="button" class="pn-nav-btn" data-goto="conta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Conta
+      </button>
+      <button type="button" class="pn-nav-btn pn-admin-only" data-goto="admin" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Administração
+      </button>
+    </nav>
+
+    <!-- ═══ ABA: VISÃO GERAL ═══ -->
+    <section class="pn-tab" data-tab="visao" hidden>
+      <div class="pn-head">
+        <div>
+          <h2>Visão geral</h2>
+          <p class="pn-sub" id="pnScopeLabel">Suas auditorias registradas no banco da VPS.</p>
+        </div>
+        <label class="pn-switch pn-admin-only" hidden><input type="checkbox" id="pnScopeAll"> Todas as contas</label>
+      </div>
+      <div class="pn-kpis">
+        <div class="pn-kpi"><span class="pn-kpi-label">Auditorias</span><strong id="kTotal">0</strong><small id="kLast30">0 nos últimos 30 dias</small></div>
+        <div class="pn-kpi"><span class="pn-kpi-label">Score médio</span><strong id="kAvg">0</strong><small>de 0 a 100</small></div>
+        <div class="pn-kpi"><span class="pn-kpi-label">Alvos distintos</span><strong id="kTargets">0</strong><small>sites e projetos</small></div>
+        <div class="pn-kpi"><span class="pn-kpi-label">Falhas encontradas</span><strong id="kFailed">0</strong><small id="kWarn">0 alertas</small></div>
+      </div>
+      <div class="pn-grid-2">
+        <div class="pn-card">
+          <h3>Distribuição de notas</h3>
+          <div id="pnGrades" class="pn-bars"></div>
+        </div>
+        <div class="pn-card">
+          <h3>Últimas auditorias</h3>
+          <ul id="pnRecent" class="pn-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ ABA: HISTÓRICO ═══ -->
+    <section class="pn-tab" data-tab="historico" hidden>
+      <div class="pn-head">
+        <div>
+          <h2>Histórico de auditorias</h2>
+          <p class="pn-sub">Relatórios salvos. Abra, exporte ou exclua.</p>
+        </div>
+        <input type="search" id="pnHistSearch" class="pn-input pn-search" placeholder="Filtrar por URL">
+      </div>
+      <div class="pn-card pn-table-wrap">
+        <table class="pn-table">
+          <thead><tr><th>Data</th><th>Alvo</th><th>Nota</th><th>Checks</th><th>Falhas</th><th class="pn-col-user pn-admin-only" hidden>Usuário</th><th></th></tr></thead>
+          <tbody id="pnHistBody"><tr><td colspan="7" class="pn-empty">Carregando</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══ ABA: FERRAMENTAS ═══ -->
+    <section class="pn-tab" data-tab="ferramentas" hidden>
+      <div class="pn-head">
+        <div>
+          <h2>Ferramentas por auditoria</h2>
+          <p class="pn-sub">Escolha uma auditoria e abra a análise complementar.</p>
+        </div>
+        <select id="pnToolAudit" class="pn-input"><option value="">Nenhuma auditoria ainda</option></select>
+      </div>
+      <div class="pn-tools" id="pnTools">
+        <a class="pn-tool" data-path="/audit/"><strong>Dashboard da auditoria</strong><span>Resultados, evidência SHA-256 e severidades.</span></a>
+        <a class="pn-tool" data-path="/terminal/"><strong>Terminal de segurança</strong><span>Investigue os achados com o assistente de IA.</span></a>
+        <a class="pn-tool" data-path="/iso/"><strong>Conformidade ISO</strong><span>Mapeamento para ISO 27001 / 27002.</span></a>
+        <a class="pn-tool" data-path="/checklist/"><strong>Checklist de correção</strong><span>Lista acionável para o cliente.</span></a>
+        <a class="pn-tool" data-path="/ddos/"><strong>Resiliência DDoS</strong><span>Teste controlado de carga e limites.</span></a>
+        <a class="pn-tool" data-path="/bruteforce/"><strong>Força bruta</strong><span>Verifica lockout e rate-limit do login.</span></a>
+        <a class="pn-tool" data-path="/darkweb/"><strong>Vazamentos</strong><span>Exposição de domínio e credenciais.</span></a>
+        <a class="pn-tool" data-path="/scripts/"><strong>Scripts Blue Team</strong><span>Scripts Python de verificação e correção.</span></a>
+        <a class="pn-tool" data-path="/bugbounty/"><strong>Relatório Bug Bounty</strong><span>Relato no formato de programas de recompensa.</span></a>
+        <a class="pn-tool" data-path="/consulting/"><strong>Proposta de consultoria</strong><span>Orçamento das correções a partir dos achados.</span></a>
+        <a class="pn-tool" data-path="/credentials/"><strong>Credenciais expostas</strong><span>Chaves e segredos encontrados no alvo.</span></a>
+        <a class="pn-tool pn-tool-free" href="/learn" target="_blank" rel="noopener"><strong>Academia</strong><span>Material de estudo sobre cada verificação.</span></a>
+      </div>
+    </section>
+
+    <!-- ═══ ABA: CONTA ═══ -->
+    <section class="pn-tab" data-tab="conta" hidden>
+      <div class="pn-head"><div><h2>Minha conta</h2><p class="pn-sub" id="pnAccEmail"></p></div></div>
+      <div class="pn-grid-2">
+        <form class="pn-card pn-form" id="pnProfileForm">
+          <h3>Perfil</h3>
+          <label>Nome<input class="pn-input" id="pnName" maxlength="120" autocomplete="name"></label>
+          <button class="pn-btn" type="submit">Salvar nome</button>
+        </form>
+        <form class="pn-card pn-form" id="pnPwForm">
+          <h3>Trocar senha</h3>
+          <label>Senha atual<input class="pn-input" type="password" id="pnPwCur" autocomplete="current-password" required></label>
+          <label>Nova senha<input class="pn-input" type="password" id="pnPwNew" autocomplete="new-password" minlength="10" required></label>
+          <label>Repita a nova senha<input class="pn-input" type="password" id="pnPwNew2" autocomplete="new-password" minlength="10" required></label>
+          <p class="pn-hint">Mínimo de 10 caracteres, com maiúscula, minúscula, número e símbolo. As outras sessões são encerradas.</p>
+          <button class="pn-btn pn-btn-primary" type="submit">Atualizar senha</button>
+        </form>
+      </div>
+      <div class="pn-card">
+        <div class="pn-card-head"><h3>Sessões ativas</h3><button class="pn-btn" type="button" id="pnRevokeOthers">Encerrar as outras</button></div>
+        <ul class="pn-list" id="pnSessions"></ul>
+      </div>
+      <div class="pn-card">
+        <h3>Últimos acessos</h3>
+        <ul class="pn-list" id="pnLogins"></ul>
+      </div>
+    </section>
+
+    <!-- ═══ ABA: ADMINISTRAÇÃO ═══ -->
+    <section class="pn-tab pn-admin-only" data-tab="admin" hidden>
+      <div class="pn-head"><div><h2>Administração</h2><p class="pn-sub">Usuários, sessões e trilha de auditoria. Não há cadastro público: contas são criadas aqui.</p></div></div>
+      <div class="pn-grid-2 pn-grid-admin">
+        <form class="pn-card pn-form" id="pnNewUser">
+          <h3>Novo usuário</h3>
+          <label>Nome<input class="pn-input" id="nuName" maxlength="120"></label>
+          <label>E-mail<input class="pn-input" type="email" id="nuEmail" required autocomplete="off"></label>
+          <label>Senha inicial<input class="pn-input" type="password" id="nuPw" required minlength="10" autocomplete="new-password"></label>
+          <label>Perfil
+            <select class="pn-input" id="nuRole"><option value="user">Usuário</option><option value="admin">Administrador</option></select>
+          </label>
+          <button class="pn-btn pn-btn-primary" type="submit">Criar usuário</button>
+        </form>
+        <div class="pn-card pn-table-wrap">
+          <h3>Usuários</h3>
+          <table class="pn-table">
+            <thead><tr><th>Usuário</th><th>Perfil</th><th>Status</th><th>Último acesso</th><th>Auditorias</th><th></th></tr></thead>
+            <tbody id="pnUsers"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="pn-card pn-table-wrap">
+        <h3>Sessões abertas</h3>
+        <table class="pn-table">
+          <thead><tr><th>Usuário</th><th>IP</th><th>Navegador</th><th>Última atividade</th><th></th></tr></thead>
+          <tbody id="pnAdmSessions"></tbody>
+        </table>
+      </div>
+      <div class="pn-grid-2">
+        <div class="pn-card pn-table-wrap">
+          <h3>Tentativas de login</h3>
+          <table class="pn-table pn-table-sm">
+            <thead><tr><th>Quando</th><th>E-mail</th><th>IP</th><th>Resultado</th></tr></thead>
+            <tbody id="pnAdmLogins"></tbody>
+          </table>
+        </div>
+        <div class="pn-card pn-table-wrap">
+          <h3>Atividade</h3>
+          <table class="pn-table pn-table-sm">
+            <thead><tr><th>Quando</th><th>Quem</th><th>Ação</th></tr></thead>
+            <tbody id="pnAdmActivity"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ═══ ABA: AUDITORIA (console) ═══ -->
+    <div class="pn-tab" data-tab="auditoria">
+    <!-- Divider before input form -->
+    <div class="section-divider">
+      <span>🔍 INICIAR NOVA AUDITORIA</span>
+    </div>
+
+    <!-- Input Section -->
+    <section class="input-section">
+      <div class="input-group">
+        <label for="projectUrl">URL do Site / Aplicação Web</label>
+        <div class="input-row">
+          <input 
+            type="text" 
+            id="projectUrl" 
+            placeholder="https://seu-site.com ou https://xyzproject.supabase.co"
+            spellcheck="false"
+          >
+          <button id="btnAudit" class="btn-primary" onclick="startAudit()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="M21 21l-4.35-4.35"/>
+            </svg>
+            Iniciar Auditoria
+          </button>
+        </div>
+      </div>
+
+      <!-- Advanced options toggle -->
+      <details class="advanced-section">
+        <summary class="advanced-toggle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          Parâmetros avançados
+        </summary>
+        <div class="advanced-content">
+          <div class="input-group">
+            <label for="anonKey">Anon Key Supabase (opcional)</label>
+            <input type="text" id="anonKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." spellcheck="false">
+          </div>
+          <div class="check-grid">
+            <label class="check-item"><input type="checkbox" id="chkREST" checked> REST API</label>
+            <label class="check-item"><input type="checkbox" id="chkRPC" checked> RPC Functions</label>
+            <label class="check-item"><input type="checkbox" id="chkGraphQL" checked> GraphQL</label>
+            <label class="check-item"><input type="checkbox" id="chkStorage" checked> Storage</label>
+            <label class="check-item"><input type="checkbox" id="chkEdge" checked> Edge Functions</label>
+            <label class="check-item"><input type="checkbox" id="chkRealtime" checked> Realtime</label>
+            <label class="check-item"><input type="checkbox" id="chkAuth" checked> Auth</label>
+            <label class="check-item"><input type="checkbox" id="chkEnv" checked> .env Exposure</label>
+            <label class="check-item"><input type="checkbox" id="chkRLS" checked> RLS Check</label>
+            <label class="check-item"><input type="checkbox" id="chkCORS" checked> CORS Headers</label>
+          </div>
+          <div class="deep-scan-divider">
+            <span>🔬 Deep Analysis Modules</span>
+          </div>
+          <div class="check-grid deep-grid">
+            <label class="check-item deep"><input type="checkbox" id="chkDeepSource" checked> 🔍 Source Code Analysis</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepRoutes" checked> 🗺️ Hidden Routes</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepVuln" checked> 🛡️ Vulnerability Scanner</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepSensitive" checked> 🔐 Sensitive Data</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepErrors" checked> 🐛 Error Detector</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepRLS" checked> 🔒 Deep RLS Check</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepRESTRPC" checked> 🔓 REST/RPC Leak</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepEdge" checked> ⚡ Edge Role Control</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepBundleKeys" checked> 🔑 Bundle Key Scan</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepStorage" checked> 📦 Deep Storage Abuse</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDeepCredPII" checked> 🕵️ Credential & PII</label>
+          </div>
+          <div class="role-mode">
+            <span class="role-label">Mode:</span>
+            <label class="radio-item"><input type="radio" name="roleMode" value="guest" checked> GUEST only</label>
+            <label class="radio-item"><input type="radio" name="roleMode" value="both"> GUEST vs USER</label>
+          </div>
+
+          <!-- Advanced Configuration -->
+          <div class="deep-scan-divider">
+            <span>⚙️ Configuração Avançada</span>
+          </div>
+          <div class="adv-config-grid">
+            <div class="adv-config-item">
+              <label for="crawlDepth">Profundidade de Crawl</label>
+              <select id="crawlDepth">
+                <option value="1">Superficial (1 nível)</option>
+                <option value="2" selected>Padrão (2 níveis)</option>
+                <option value="3">Profundo (3 níveis)</option>
+                <option value="4">Exaustivo (4 níveis)</option>
+              </select>
+            </div>
+            <div class="adv-config-item">
+              <label for="reqTimeout">Timeout por Request (ms)</label>
+              <input type="number" id="reqTimeout" value="10000" min="2000" max="60000" step="1000">
+            </div>
+            <div class="adv-config-item">
+              <label for="reqDelay">Delay entre Requests (ms)</label>
+              <input type="number" id="reqDelay" value="0" min="0" max="5000" step="100">
+            </div>
+            <div class="adv-config-item">
+              <label for="bearerToken">Bearer Token (User Mode)</label>
+              <input type="text" id="bearerToken" placeholder="eyJhbGci..." spellcheck="false">
+            </div>
+          </div>
+          <div class="adv-config-full">
+            <label for="customHeaders">Headers HTTP Customizados (JSON)</label>
+            <textarea id="customHeaders" rows="2" placeholder='{"X-Custom-Header": "valor", "Cookie": "session=abc"}'></textarea>
+          </div>
+          <div class="check-grid deep-grid" style="margin-top:0.75rem">
+            <label class="check-item deep"><input type="checkbox" id="chkPortScan" checked> 🔌 Port Scan</label>
+            <label class="check-item deep"><input type="checkbox" id="chkHTTPSmuggling"> 🚇 HTTP Smuggling</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDDoS" checked> 🌐 DDoS/DoS Resilience</label>
+            <label class="check-item deep"><input type="checkbox" id="chkBruteForce" checked> 🔓 Brute Force Check</label>
+            <label class="check-item deep"><input type="checkbox" id="chkSecurityHeaders" checked> 🛡️ Security Headers</label>
+            <label class="check-item deep"><input type="checkbox" id="chkSSL" checked> 🔒 Análise SSL/TLS</label>
+            <label class="check-item deep"><input type="checkbox" id="chkGitExposure" checked> 🔍 Git Exposure Check</label>
+            <label class="check-item deep"><input type="checkbox" id="chkOpenRedirect" checked> 🔗 Open Redirect</label>
+            <label class="check-item deep"><input type="checkbox" id="chkHydra" checked> 🔱 Hydra Credential Attack</label>
+            <label class="check-item deep"><input type="checkbox" id="chkTailscale" checked> 🕸️ Tailscale/VPN/Network</label>
+            <label class="check-item deep"><input type="checkbox" id="chkDosAdvanced" checked> 🌊 DoS Avançado (Slowloris/ReDoS)</label>
+            <label class="check-item deep"><input type="checkbox" id="chkSubdomains"> 🌐 Scan Subdomínios</label>
+            <label class="check-item deep"><input type="checkbox" id="chkScreenshot"> 📸 Screenshots (Puppeteer)</label>
+            <label class="check-item deep"><input type="checkbox" id="chkPassive"> 👁️ Modo Passivo (sem writes)</label>
+          </div>
+          <div class="adv-config-full">
+            <label for="customWordlist">Wordlist de Rotas (uma por linha)</label>
+            <textarea id="customWordlist" rows="3" placeholder="/api/endpoint-secreto&#10;/admin/painel-oculto&#10;/internal/status"></textarea>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Console Output -->
+    <section class="console-section">
+      <div class="console-header">
+        <div class="console-url" id="consoleUrl">scan://idle</div>
+        <div class="console-controls">
+          <div class="status-indicator" id="statusIndicator">
+            <span class="status-dot idle"></span>
+            <span id="statusText">Idle</span>
+          </div>
+          <button class="btn-icon" onclick="copyLogs()" title="Copy logs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+          </button>
+          <button class="btn-icon" onclick="clearConsole()" title="Clear console">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Progress bar -->
+      <div class="progress-container" id="progressContainer" style="display: none;">
+        <div class="progress-bar" id="progressBar"></div>
+        <span class="progress-text" id="progressText">0%</span>
+      </div>
+
+      <div class="console-output" id="consoleOutput">
+          <div class="console-line info">
+            <span class="line-prefix">[INFO]</span>
+            <span>Supabase Guard v3.2 — Pronto para auditoria.</span>
+          </div>
+        <div class="console-line info">
+          <span class="line-prefix">[INFO]</span>
+          <span>Insira a URL do site ou aplicação web e clique em "Iniciar Auditoria". Use apenas em sistemas que você tem autorização para testar.</span>
+        </div>
+        <div class="console-cursor">█</div>
+      </div>
+    </section>
+
+    <!-- Audit Results Layout: routes sidebar (left) + main content (right) -->
+    <div class="audit-layout" id="auditLayout">
+
+      <!-- LEFT SIDEBAR: Discovered Routes (shown by JS when routes found) -->
+      <aside class="routes-sidebar" id="routesSidebar">
+        <section id="routesSection">
+          <div style="background:#0d0d14;border:1px solid #1a1a2e;border-radius:12px;padding:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+              <h3 style="color:#00d4ff;font-size:0.9rem;letter-spacing:1px;">🗺️ ROTAS DESCOBERTAS</h3>
+              <span id="routesCount" style="background:#1a1a2e;color:#aaa;padding:4px 12px;border-radius:20px;font-size:11px;"></span>
+            </div>
+            <div id="routesFilters" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"></div>
+            <div id="routesList" style="max-height:calc(100vh - 220px);overflow-y:auto;"></div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- RIGHT MAIN: Score, Results, Evidence -->
+      <div class="audit-main">
+
+    <!-- Score Card (hidden until audit complete) -->
+    <section class="score-section" id="scoreSection" style="display: none;">
+      <div class="score-card">
+        <div class="score-circle" id="scoreCircle">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="54" fill="none" stroke="#1a1a2e" stroke-width="8"/>
+            <circle id="scoreArc" cx="60" cy="60" r="54" fill="none" stroke="#00ff41" stroke-width="8" 
+              stroke-dasharray="339.292" stroke-dashoffset="339.292" stroke-linecap="round"
+              transform="rotate(-90 60 60)"/>
+          </svg>
+          <div class="score-value">
+            <span id="scoreNumber">0</span>
+            <span class="score-label" id="scoreGrade">-</span>
+          </div>
+        </div>
+        <div class="score-details">
+          <h3 id="scoreTitle">Security Score</h3>
+          <div class="score-stats">
+            <div class="stat pass"><span id="statPass">0</span> Passed</div>
+            <div class="stat fail"><span id="statFail">0</span> Failed</div>
+            <div class="stat warn"><span id="statWarn">0</span> Warnings</div>
+            <div class="stat info"><span id="statInfo">0</span> Info</div>
+          </div>
+          <div class="score-meta" id="scoreMeta"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Table (hidden until audit complete) -->
+    <section class="results-section" id="resultsSection" style="display: none;">
+      <div class="results-header">
+        <h3>Resultados Detalhados</h3>
+        <div class="results-filters">
+          <button class="filter-btn active" onclick="filterResults('all')">Todos</button>
+          <button class="filter-btn" onclick="filterResults('FAIL')">Falhas</button>
+          <button class="filter-btn" onclick="filterResults('WARN')">Alertas</button>
+          <button class="filter-btn" onclick="filterResults('PASS')">Aprovados</button>
+        </div>
+      </div>
+      <div class="results-list" id="resultsList"></div>
+    </section>
+
+    <!-- Evidence Section (signature only — actions moved to left sidebar) -->
+    <section class="evidence-section" id="evidenceSection" style="display: none;">
+      <div class="evidence-card">
+        <h3>🔐 Evidência Assinada</h3>
+        <div class="evidence-details" id="evidenceDetails"></div>
+      </div>
+    </section>
+
+      </div><!-- /.audit-main -->
+    </div><!-- /.audit-layout -->
+
+    <!-- OSINT / Internet Footprint Section -->
+    <section class="osint-section" id="osintSection" style="display:none;">
+      <div class="osint-header">
+        <div class="osint-title-row">
+          <span class="osint-icon">🌐</span>
+          <div>
+            <h2 class="osint-title">Varredura OSINT — Pegada Digital</h2>
+            <p class="osint-subtitle">Descubra onde o site aparece na internet, redes sociais, repositórios e menções públicas</p>
+          </div>
+        </div>
+        <button class="osint-close-btn" onclick="closeOSINT()" title="Fechar">✕</button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="osint-progress-wrap" id="osintProgressWrap">
+        <div class="osint-progress-label" id="osintProgressLabel">Iniciando varredura…</div>
+        <div class="osint-progress-bar"><div class="osint-progress-fill" id="osintProgressFill" style="width:0%"></div></div>
+        <div class="osint-steps" id="osintSteps"></div>
+      </div>
+
+      <!-- Results -->
+      <div class="osint-results" id="osintResults" style="display:none;">
+
+        <!-- Summary row -->
+        <div class="osint-summary" id="osintSummary"></div>
+
+        <!-- Tabs -->
+        <div class="osint-tabs">
+          <button class="osint-tab active" data-tab="social" onclick="switchOsintTab('social', this)">📱 Redes Sociais</button>
+          <button class="osint-tab" data-tab="mentions" onclick="switchOsintTab('mentions', this)">💬 Menções</button>
+          <button class="osint-tab" data-tab="tech" onclick="switchOsintTab('tech', this)">💻 Técnico</button>
+          <button class="osint-tab" data-tab="dorks" onclick="switchOsintTab('dorks', this)">🔍 Google Dorks</button>
+        </div>
+
+        <!-- Tab panels -->
+        <div class="osint-tab-panel" id="osint-panel-social"></div>
+        <div class="osint-tab-panel" id="osint-panel-mentions" style="display:none;"></div>
+        <div class="osint-tab-panel" id="osint-panel-tech" style="display:none;"></div>
+        <div class="osint-tab-panel" id="osint-panel-dorks" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- AI Chat Section -->
+    <section class="ai-chat-section" id="aiChatSection" style="display: none;">
+      <div class="ai-chat-container">
+        <div class="ai-chat-header">
+          <div class="ai-chat-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+              <path d="M12 2a10 10 0 1 0 10 10H12V2z"/>
+              <path d="M12 2a10 10 0 0 1 10 10"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <h3>🤖 AI Security Assistant</h3>
+            <span class="ai-badge">Grok AI</span>
+          </div>
+          <p class="ai-chat-desc">Converse com a IA sobre os resultados da auditoria. Pergunte sobre vulnerabilidades, chaves expostas, como corrigir problemas, etc.</p>
+        </div>
+        
+        <div class="ai-messages" id="aiMessages">
+          <div class="ai-message ai-message-bot">
+            <div class="ai-avatar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                <path d="M12 2a10 10 0 1 0 10 10H12V2z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </div>
+            <div class="ai-message-content">
+              <p>Olá! Sou o assistente de segurança do Supabase Guard. Posso analisar os resultados da sua auditoria e fornecer:</p>
+              <ul>
+                <li>🔴 <strong>Vulnerabilidades críticas</strong> encontradas</li>
+                <li>🔑 <strong>Chaves e tokens</strong> expostos</li>
+                <li>🛠️ <strong>Como corrigir</strong> cada problema</li>
+                <li>📊 <strong>Análise técnica</strong> detalhada</li>
+              </ul>
+              <p><em>Exemplos de perguntas:</em></p>
+              <ul>
+                <li>"Quais são as vulnerabilidades críticas?"</li>
+                <li>"Quais chaves de API estão expostas?"</li>
+                <li>"Como corrigir os problemas de RLS?"</li>
+                <li>"O que afeta minha nota de segurança?"</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <div class="ai-input-container">
+          <input 
+            type="text" 
+            id="aiQuestion" 
+            class="ai-input" 
+            placeholder="Faça uma pergunta sobre a auditoria..."
+            onkeypress="if(event.key==='Enter')sendAIQuestion()"
+          >
+          <button class="ai-send-btn" onclick="sendAIQuestion()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+        
+        <div class="ai-quick-questions">
+          <button class="quick-btn" onclick="sendAIQuestion('Quais são as vulnerabilidades críticas encontradas?')">
+            🔴 Vulnerabilidades críticas
+          </button>
+          <button class="quick-btn" onclick="sendAIQuestion('Quais chaves de API ou tokens estão expostos?')">
+            🔑 Chaves expostas
+          </button>
+          <button class="quick-btn" onclick="sendAIQuestion('Como corrigir os problemas de segurança?')">
+            🛠️ Como corrigir
+          </button>
+          <button class="quick-btn" onclick="sendAIQuestion('Liste todos os dados sensíveis encontrados na auditoria')">
+            📋 Dados sensíveis
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Audit History Section -->
+    <section class="history-section" id="historySection" style="display: none;">
+      <div class="history-header">
+        <h3>📊 Histórico de Auditorias</h3>
+        <div class="history-actions">
+          <button class="btn-history" onclick="loadAuditHistory()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            Atualizar
+          </button>
+          <button class="btn-history btn-supabase" onclick="showSupabaseAudits()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            Ver do Supabase
+          </button>
+        </div>
+      </div>
+      
+      <div class="history-stats" id="historyStats">
+        <div class="stat-card">
+          <span class="stat-number" id="localAuditsCount">0</span>
+          <span class="stat-label">Locais</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="supabaseAuditsCount">0</span>
+          <span class="stat-label">Supabase</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="totalAuditsCount">0</span>
+          <span class="stat-label">Total</span>
+        </div>
+      </div>
+
+      <div class="history-list" id="historyList">
+        <div class="history-loading" id="historyLoading" style="display: none;">
+          <div class="spinner"></div>
+          <span>Carregando auditorias...</span>
+        </div>
+        <div class="history-empty" id="historyEmpty">
+          <p>Nenhuma auditoria encontrada.</p>
+          <p>Execute uma auditoria para começar!</p>
+        </div>
+      </div>
+
+      <div class="history-supabase-details" id="supabaseDetails" style="display: none;">
+        <h4>Detalhes da Auditoria (Supabase)</h4>
+        <div class="supabase-audit-info" id="supabaseAuditInfo"></div>
+        <div class="supabase-vulnerabilities" id="supabaseVulnerabilities"></div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    </div><!-- /aba auditoria -->
+  </div>
+
+  <!-- Modals -->
+  <div class="modal-overlay" id="modalOverlay" style="display:none;" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Floating AI Button -->
+  <button class="floating-ai-btn" id="floatingAIBtn" onclick="showAIChat()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 2a10 10 0 1 0 10 10H12V2z"/>
+      <path d="M12 2a10 10 0 0 1 10 10"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+  </button>
+
+  <!-- ═══ ACTIONS SIDEBAR (fixed left, shown after audit) ══════════ -->
+  <aside class="actions-sidebar" id="actionsSidebar">
+    <div class="asb-header">
+      <span class="asb-title">RELATÓRIOS</span>
+      <button class="asb-toggle" id="asbToggle" onclick="toggleActionsSidebar()" title="Minimizar painel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="asb-list" id="asbList">
+
+      <!-- Grupo: Exportar -->
+      <div class="asb-group-label">Exportar</div>
+      <button class="asb-btn" onclick="downloadReportPDF()" title="Download PDF">
+        <span class="asb-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </span>
+        <span class="asb-label">Download PDF</span>
+      </button>
+      <button class="asb-btn" onclick="downloadReportHTML()" title="Download HTML">
+        <span class="asb-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <polyline points="16 18 22 12 16 6"/>
+            <polyline points="8 6 2 12 8 18"/>
+          </svg>
+        </span>
+        <span class="asb-label">Download HTML</span>
+      </button>
+      <button class="asb-btn" onclick="downloadReport()" title="Download JSON">
+        <span class="asb-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </span>
+        <span class="asb-label">Download JSON</span>
+      </button>
+      <button class="asb-btn" id="btnScrape" onclick="downloadSourceCode()" title="Download Código-Fonte">
+        <span class="asb-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M4 17l6-6-6-6"/>
+            <path d="M12 19h8"/>
+          </svg>
+        </span>
+        <span class="asb-label">Código-Fonte (ZIP)</span>
+      </button>
+
+      <div class="asb-divider"></div>
+
+      <!-- Grupo: Visualizar -->
+      <div class="asb-group-label">Visualizar</div>
+      <button class="asb-btn" onclick="viewReportHTML()" title="Relatório Completo">
+        <span class="asb-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </span>
+        <span class="asb-label">Relatório Completo</span>
+      </button>
+      <button class="asb-btn" onclick="viewAuditPage()" title="Dashboard da Auditoria">
+        <span class="asb-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </span>
+        <span class="asb-label">Dashboard</span>
+      </button>
+
+      <div class="asb-divider"></div>
+
+      <!-- Grupo: Ferramentas -->
+      <div class="asb-group-label">Ferramentas</div>
+      <button class="asb-btn" id="btnAIChat" onclick="showAIChat()" title="Chat com IA">
+        <span class="asb-icon">🤖</span>
+        <span class="asb-label">Chat com IA</span>
+      </button>
+      <button class="asb-btn" id="btnChecklist" onclick="openChecklist()" style="display:none" title="Checklist do Cliente">
+        <span class="asb-icon">📋</span>
+        <span class="asb-label">Checklist Cliente</span>
+      </button>
+      <button class="asb-btn" id="btnChecklistExport" onclick="downloadChecklistHTML()" style="display:none" title="Exportar Checklist">
+        <span class="asb-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </span>
+        <span class="asb-label">Exportar Checklist</span>
+      </button>
+      <button class="asb-btn" id="btnISO" onclick="openISO()" style="display:none" title="Conformidade ISO">
+        <span class="asb-icon">🏅</span>
+        <span class="asb-label">Conformidade ISO</span>
+      </button>
+      <button class="asb-btn" id="btnBugBounty" onclick="openBugBounty()" style="display:none" title="Bug Bounty Report">
+        <span class="asb-icon">🐛</span>
+        <span class="asb-label">Bug Bounty Report</span>
+      </button>
+      <button class="asb-btn" id="btnConsulting" onclick="openConsulting()" style="display:none" title="Proposta de Consultoria">
+        <span class="asb-icon">📄</span>
+        <span class="asb-label">Proposta Consultoria</span>
+      </button>
+      <button class="asb-btn" id="btnPythonScripts" onclick="openScriptsPage()" style="display:none" title="Scripts Python">
+        <span class="asb-icon">🐍</span>
+        <span class="asb-label">Scripts Python</span>
+      </button>
+      <button class="asb-btn asb-btn-terminal" id="btnTerminal" onclick="openTerminal()" style="display:none" title="Terminal de Segurança">
+        <span class="asb-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <polyline points="4 17 10 11 4 5"/>
+            <line x1="12" y1="19" x2="20" y2="19"/>
+          </svg>
+        </span>
+        <span class="asb-label">Terminal Segurança</span>
+      </button>
+      <button class="asb-btn asb-btn-osint" id="btnOSINT" onclick="startOSINT()" style="display:none" title="Varredura OSINT — Pegada Digital">
+        <span class="asb-icon">🌐</span>
+        <span class="asb-label">Varredura OSINT</span>
+      </button>
+      <button class="asb-btn" id="btnDarkWeb" onclick="openDarkWeb()" style="display:none" title="Inteligência Dark Web / Deep Web">
+        <span class="asb-icon" id="btnDarkWebIcon">🕸️</span>
+        <span class="asb-label" id="btnDarkWebLabel">Dark Web Intel</span>
+      </button>
+      <button class="asb-btn asb-btn-credentials" id="btnCredentials" onclick="openCredentials()" style="display:none" title="Credenciais Expostas & Metadados">
+        <span class="asb-icon">🔑</span>
+        <span class="asb-label">Credenciais Expostas</span>
+      </button>
+      <button class="asb-btn asb-btn-ddos" id="btnDDoS" onclick="openDDoS()" style="display:none" title="Teste de Resiliência DDoS">
+        <span class="asb-icon">⚡</span>
+        <span class="asb-label">Teste DDoS</span>
+      </button>
+      <button class="asb-btn asb-btn-bruteforce" id="btnBruteforce" onclick="openBruteforce()" style="display:none" title="Teste de Força Bruta — Login">
+        <span class="asb-icon">🔓</span>
+        <span class="asb-label">Força Bruta</span>
+      </button>
+
+    </nav>
+  </aside>
+
+  <!-- Toast notification container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <script src="/panel.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

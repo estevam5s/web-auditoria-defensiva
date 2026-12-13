@@ -32,8 +32,12 @@ const { generateConsultingReport } = require('./audit/report-consulting');
 const { generateCredentialsReport } = require('./audit/report-credentials');
 const { generatePythonScripts } = require('./audit/python-scripts-generator');
 const fetch = require('node-fetch');
+const db = require('./lib/db');
+const auth = require('./lib/auth');
 
 const app = express();
+// Atrás do Traefik: req.ip passa a ser o IP real do cliente.
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 2998;
 const APP_VERSION = '3.3.0';
 
@@ -67,6 +71,12 @@ function mapDbRowToAuditData(row) {
 // Helper: fetch audit from store or DB, returning a normalised auditData object.
 async function resolveAudit(id) {
   let data = auditStore.get(id);
+  if (!data && process.env.DATABASE_URL) {
+    try {
+      const { rows } = await db.query('SELECT data FROM audits WHERE audit_id = $1', [String(id)]);
+      if (rows[0]) data = rows[0].data;
+    } catch (_) {}
+  }
   if (!data) {
     try {
       const dbResult = await getAuditById(id);
@@ -105,10 +115,10 @@ if (!isDev && !process.env.CORS_ORIGIN) {
 app.use(cors({
   origin: isDev
     ? '*'
-    : (req, callback) => {
+    : (origin, callback) => {
+        // O pacote cors passa a origem (string ou undefined), não o req.
         const allowed = parseCorsOrigins(process.env.CORS_ORIGIN);
-        if (allowed === false) return callback(null, false);
-        const origin = req.headers.origin;
+        if (!origin || allowed === false) return callback(null, false);
         callback(null, allowed.includes(origin) ? origin : false);
       }
 }));
@@ -124,7 +134,7 @@ function createRateLimiter(maxReq, windowMs) {
   }, windowMs);
 
   return (req, res, next) => {
-    const ip = (req.headers['x-forwarded-for'] || req.ip || 'unknown').split(',')[0].trim();
+    const ip = req.ip || 'unknown';
     const now = Date.now();
     const entry = counts.get(ip) || { count: 0, reset: now + windowMs };
     if (now > entry.reset) { entry.count = 0; entry.reset = now + windowMs; }
@@ -147,26 +157,29 @@ const dbLimiter     = createRateLimiter(30, 60_000);  // 30 req/min por IP (cons
 app.use(express.json({ limit: '1mb', verify: (req, _res, buf) => { req.rawBody = buf; } }));
 
 // ─── Billing / SaaS (Stripe + Supabase) ───────────────────────────
-try { require('./routes/billing').mount(app); console.log('[billing] rotas SaaS montadas'); }
-catch (e) { console.warn('[billing] não montado:', e.message); }
+// Instalação privada (VPS): sem cadastro nem cobrança. Billing só com ENABLE_BILLING=1.
+if (process.env.ENABLE_BILLING === '1') {
+  try { require('./routes/billing').mount(app); console.log('[billing] rotas SaaS montadas'); }
+  catch (e) { console.warn('[billing] não montado:', e.message); }
+}
 
 // ─── Security Headers ─────────────────────────────────────────────
 app.disable('x-powered-by');
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
   res.setHeader('Content-Security-Policy', [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com",
-    "style-src 'self' 'unsafe-inline'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' data: blob: https:",
-    "font-src 'self' data:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.stripe.com",
-    "frame-src https://js.stripe.com https://hooks.stripe.com",
-    "frame-ancestors 'none'",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "connect-src 'self'",
+    "frame-src 'self'",
+    "frame-ancestors 'self'",
     "base-uri 'self'",
     "form-action 'self'",
   ].join('; '));
@@ -175,6 +188,11 @@ app.use((req, res, next) => {
   }
   next();
 });
+
+// ─── Autenticação (Postgres da VPS) ───────────────────────────────
+// Tudo é privado, menos landing, /login e Academia. Não há rota de cadastro.
+app.use(auth.gate());
+auth.mount(app, { forgetAudit: (id) => auditStore.delete(id) });
 
 // ─── Cache-control: no-cache para arquivos que mudam a cada deploy ─
 // O SW também usa /api/version para invalidar automaticamente
@@ -227,17 +245,43 @@ app.get('/api/version', (req, res) => {
 
 // ─── In-memory audit store (latest per URL hash) ─────────────────
 const auditStore = new Map();
+const auditOwner = new Map(); // auditId -> userId (cada usuário vê só as suas; admin vê todas)
+const canSee = (req, id) => req.user?.role === 'admin' || auditOwner.get(id) === req.user?.id;
 
-function storeAudit(data, userIp = null, userAgent = null) {
+function stripRaw(results) {
+  return (results || []).map(r => {
+    if (!r?.details?.rawContent) return r;
+    const { rawContent, ...details } = r.details;
+    return { ...r, details };
+  });
+}
+
+function saveAuditToVps(data, userId, userIp) {
+  if (!process.env.DATABASE_URL) return;
+  const safe = { ...data, results: stripRaw(data.results) };
+  db.query(
+    `INSERT INTO audits (audit_id, user_id, project_url, score, grade, grade_label, total_checks, passed, failed, warnings, duration, data, ip)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) ON CONFLICT (audit_id) DO NOTHING`,
+    [data.evidence.auditId, userId || null, data.projectUrl, Math.round(data.score || 0), data.grade?.grade || null,
+     data.grade?.label || null, data.totalChecks || 0, data.passed || 0, data.failed || 0, data.warnings || 0,
+     data.duration != null ? String(data.duration) : null, JSON.stringify(safe), userIp || null]
+  ).then(() => console.log(`[db] auditoria salva: ${data.evidence.auditId}`))
+   .catch(err => console.error('[db] falha ao salvar auditoria:', err.message));
+}
+
+function storeAudit(data, userIp = null, userAgent = null, userId = null) {
   if (!data || !data.evidence?.auditId) {
     console.error('[Audit] Cannot store: missing data or auditId');
     return;
   }
   auditStore.set(data.evidence.auditId, data);
+  auditOwner.set(data.evidence.auditId, userId);
+  saveAuditToVps(data, userId, userIp);
   // Keep only last 20
   if (auditStore.size > 20) {
     const oldest = auditStore.keys().next().value;
     auditStore.delete(oldest);
+    auditOwner.delete(oldest);
   }
 
   console.log(`[Audit] Stored ${data.evidence.auditId} | Score: ${data.score} | IP: ${userIp}`);
@@ -329,9 +373,10 @@ app.post('/api/audit', auditLimiter, async (req, res) => {
     const results = await runFullAudit(auditConfig, sendEvent);
 
     // Store the audit (with user info)
-    const userIp = req.ip || req.connection?.remoteAddress || req.headers['x-forwarded-for'];
+    const userIp = req.ip;
     const userAgent = req.headers['user-agent'];
-    storeAudit(results, userIp, userAgent);
+    storeAudit(results, userIp, userAgent, req.user?.id);
+    auth.logActivity(req.user?.id, 'audit.completed', { url: projectUrl, score: results?.score, auditId: results?.evidence?.auditId }, userIp);
 
     sendEvent({ type: 'complete', results });
     res.end();
@@ -345,8 +390,9 @@ app.post('/api/audit', auditLimiter, async (req, res) => {
 
 // ─── PDF Report ───────────────────────────────────────────────────
 app.post('/api/report/pdf', async (req, res) => {
-  const { auditData } = req.body;
-  if (!auditData) return res.status(400).json({ error: 'auditData required' });
+  // Aceita o objeto completo (console) ou só o auditId (histórico do painel).
+  const auditData = await resolveAuditData(req.body?.auditId, req.body?.auditData);
+  if (!auditData) return res.status(400).json({ error: 'Auditoria não encontrada' });
 
   try {
     const filename = `supabase-guard-report-${auditData.evidence?.auditId || Date.now()}.pdf`;
@@ -441,6 +487,7 @@ app.get('/api/audit/:id', async (req, res) => {
 app.get('/api/audits', (req, res) => {
   const list = [];
   for (const [id, data] of auditStore.entries()) {
+    if (!canSee(req, id)) continue;
     list.push({
       auditId: id,
       projectUrl: data.projectUrl,
@@ -503,8 +550,13 @@ app.get('/api/health', async (req, res) => {
     }
   }
 
+  let vpsDb = 'not_configured';
+  if (process.env.DATABASE_URL) {
+    try { await db.query('SELECT 1'); vpsDb = 'connected'; } catch { vpsDb = 'error'; }
+  }
   res.json({
     status: 'ok',
+    database: vpsDb,
     engine: 'supabase-guard',
     version: '3.3.0',
     features: ['pdf-report', 'html-report', 'site-scraper', 'stack-detection', 'deep-analysis-v2', 'auto-detect', 'openapi-introspection', 'rest-scan-deep', 'relationship-rls', 'graphql-scan', 'auth-settings-deep', 'supabase-catalog', 'supabase-db-save', 'git-history-analysis', 'audit-history', 'ddos-check', 'brute-force-check', 'ssl-analysis', 'security-headers', 'hydra-simulation', 'tailscale-network-check', 'dos-advanced-slowloris-redos', 'route-discovery-expanded'],
@@ -512,7 +564,6 @@ app.get('/api/health', async (req, res) => {
     supabase: {
       configured: !!(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY),
       status: supabaseStatus,
-      url: process.env.SUPABASE_URL ? process.env.SUPABASE_URL.substring(0, 30) + '...' : null,
       auditsInDb: supabaseAuditsCount
     }
   });
@@ -542,6 +593,7 @@ app.get('/api/audits/history', dbLimiter, async (req, res) => {
     // Get local audits
     const localAudits = [];
     for (const [id, data] of auditStore.entries()) {
+    if (!canSee(req, id)) continue;
       localAudits.push({
         source: 'local',
         auditId: id,
@@ -555,6 +607,21 @@ app.get('/api/audits/history', dbLimiter, async (req, res) => {
         failed: data.failed,
         warnings: data.warnings
       });
+    }
+
+    // Auditorias salvas no Postgres da VPS (do usuário; admin vê todas)
+    let vpsAudits = [];
+    if (process.env.DATABASE_URL) {
+      const isAdmin = req.user?.role === 'admin';
+      const { rows } = await db.query(
+        `SELECT audit_id, project_url, score, grade, grade_label, duration, created_at, total_checks, passed, failed, warnings
+           FROM audits ${isAdmin ? '' : 'WHERE user_id = $1'} ORDER BY created_at DESC LIMIT 100`, isAdmin ? [] : [req.user.id]);
+      const seen = new Set(localAudits.map(a => a.auditId));
+      vpsAudits = rows.filter(r => !seen.has(r.audit_id)).map(r => ({
+        source: 'vps', auditId: r.audit_id, projectUrl: r.project_url, score: r.score,
+        grade: { grade: r.grade, label: r.grade_label }, duration: r.duration, timestamp: r.created_at,
+        totalChecks: r.total_checks, passed: r.passed, failed: r.failed, warnings: r.warnings,
+      }));
     }
 
     // Get Supabase audits
@@ -578,7 +645,7 @@ app.get('/api/audits/history', dbLimiter, async (req, res) => {
     })) : [];
 
     // Combine and sort by timestamp
-    const allAudits = [...localAudits, ...supabaseAudits].sort((a, b) => 
+    const allAudits = [...localAudits, ...vpsAudits, ...supabaseAudits].sort((a, b) => 
       new Date(b.timestamp) - new Date(a.timestamp)
     );
 
@@ -1468,10 +1535,27 @@ app.get('/api/bruteforce/stream/:sessionId', async (req, res) => {
   if (!res.writableEnded) res.end();
 });
 
-// SPA fallback
+// Rotas desconhecidas
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'Rota não encontrada' });
+  res.redirect(302, req.user ? '/painel' : '/');
 });
+
+// Tratador de erros (sem expor stack em produção)
+app.use((err, req, res, _next) => {
+  console.error('[erro]', req.method, req.path, err.message);
+  if (res.headersSent) return res.end();
+  res.status(500).json({ error: isDev ? err.message : 'Erro interno' });
+});
+
+// Banco da VPS: cria as tabelas na subida
+if (process.env.DATABASE_URL) {
+  db.migrate()
+    .then(() => { console.log('[db] schema ok'); auth.startHousekeeping(); })
+    .catch(e => console.error('[db] falha na migração:', e.message));
+} else {
+  console.warn('[db] DATABASE_URL ausente: o login não vai funcionar.');
+}
 
 app.listen(PORT, () => {
   console.log(`\n  ╔══════════════════════════════════════════╗`);

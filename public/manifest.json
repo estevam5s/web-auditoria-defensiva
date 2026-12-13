@@ -2,7 +2,7 @@
   "name": "Supabase Guard - Defensive Audit Console",
   "short_name": "Supabase Guard",
   "description": "Auditoria defensiva para Supabase com validação de exposição em REST, RPC, GraphQL, Storage, Edge Functions e Realtime",
-  "start_url": "/",
+  "start_url": "/painel",
   "display": "standalone",
   "background_color": "#0a0a0f",
   "theme_color": "#00d4ff",

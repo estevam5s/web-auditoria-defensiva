@@ -66,10 +66,7 @@ async function nukeCacheAndReload(newHash) {
 // ── Files to pre-cache on install ────────────────────────────────
 
 const PRECACHE_URLS = [
-  '/',
-  '/index.html',
   '/styles.css',
-  '/app.js',
   '/manifest.json',
 ];
 
@@ -114,6 +111,8 @@ self.addEventListener('fetch', event => {
 
   // Always bypass SW for API calls
   if (url.pathname.startsWith('/api/')) return;
+  // Páginas (navegação) sempre direto da rede: dependem da sessão de login.
+  if (req.mode === 'navigate') return;
 
   // Non-GET → bypass
   if (req.method !== 'GET') return;

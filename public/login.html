@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar — Supabase Guard</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0a0a0f">
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/login.css">
+</head>
+<body class="lg-body">
+  <canvas id="matrixCanvas" aria-hidden="true"></canvas>
+
+  <main class="lg-shell">
+    <section class="lg-side" aria-hidden="false">
+      <a class="lg-brand" href="/">
+        <img src="/logo.svg" alt="" width="34" height="34">
+        <span>SUPABASE <b>GUARD</b></span>
+      </a>
+      <div class="lg-side-body">
+        <p class="lg-kicker">scan://acesso-restrito</p>
+        <h1>Console de auditoria defensiva</h1>
+        <p class="lg-lead">Varredura de headers, TLS, RLS, rotas expostas e credenciais vazadas, com relatório PDF/HTML e evidência SHA-256 para cada execução.</p>
+        <ul class="lg-facts">
+          <li><span>40+</span> verificações por auditoria</li>
+          <li><span>ISO</span> 27001 / 27002 no relatório</li>
+          <li><span>VPS</span> dados no servidor próprio</li>
+        </ul>
+      </div>
+      <p class="lg-foot">Acesso somente para contas autorizadas. Tentativas são registradas.</p>
+    </section>
+
+    <section class="lg-panel">
+      <form class="lg-form" id="loginForm" novalidate>
+        <div class="lg-term">
+          <span class="lg-dot"></span><span class="lg-dot"></span><span class="lg-dot"></span>
+          <code>auth://login</code>
+        </div>
+        <h2>Entrar</h2>
+        <p class="lg-sub">Use o e-mail e a senha cadastrados pelo administrador.</p>
+
+        <label class="lg-field">
+          <span>E-mail</span>
+          <input type="email" id="email" name="email" autocomplete="username" inputmode="email" required autofocus>
+        </label>
+        <label class="lg-field">
+          <span>Senha</span>
+          <span class="lg-pw">
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+            <button type="button" id="togglePw" aria-label="Mostrar senha" title="Mostrar senha">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </span>
+        </label>
+
+        <p class="lg-error" id="loginError" role="alert"></p>
+
+        <button class="lg-submit" type="submit" id="submitBtn">
+          <span id="submitLabel">Entrar no painel</span>
+        </button>
+
+        <p class="lg-note">Sem cadastro público. Precisa de acesso? Fale com o administrador.</p>
+        <a class="lg-back" href="/">Voltar ao site</a>
+      </form>
+    </section>
+  </main>
+
+  <script src="/landing.js"></script>
+  <script src="/login.js"></script>
+</body>
+</html>

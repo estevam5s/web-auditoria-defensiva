@@ -1,0 +1,11 @@
+FROM node:20-bookworm-slim
+ENV NODE_ENV=production PORT=3000 PUPPETEER_SKIP_DOWNLOAD=1
+WORKDIR /app
+COPY package.json ./
+RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
+COPY . .
+RUN useradd -r -u 10001 app && chown -R app /app
+USER app
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD node -e "fetch('http://127.0.0.1:3000/api/version').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["node", "server.js"]

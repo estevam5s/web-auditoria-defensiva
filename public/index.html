@@ -11,10 +11,11 @@
   <meta name="apple-mobile-web-app-title" content="Supabase Guard">
   
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%2300d4ff'/><stop offset='100%25' stop-color='%23a855f7'/></linearGradient></defs><path d='M200,40 C280,40 320,80 320,160 C320,240 280,320 200,360 C120,320 80,240 80,160 C80,80 120,40 200,40 Z' fill='none' stroke='url(%23g)' stroke-width='12'/><path d='M150,160 L190,200 L260,120' fill='none' stroke='%2300ff9f' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/></svg>">
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%2300d4ff'/><stop offset='100%25' stop-color='%23a855f7'/></linearGradient></defs><path d='M200,40 C280,40 320,80 320,160 C320,240 280,320 200,360 C120,320 80,240 80,160 C80,80 120,40 200,40 Z' fill='none' stroke='url(%23g)' stroke-width='12'/><path d='M150,160 L190,200 L260,120' fill='none' stroke='%2300ff9f' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/></svg>">
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/login.css">
 </head>
 <body>
   <!-- Matrix binary rain canvas -->
@@ -110,82 +111,12 @@
       </div>
       <div class="header-meta">
         <span class="badge">v3.3.0</span>
-        <span class="badge">Engine: Node.js</span>
         <span class="badge">Evidence: SHA-256</span>
-        <span class="badge badge-history" onclick="toggleHistory()" style="cursor:pointer;">📊 Histórico</span>
-        <span class="badge badge-ai" onclick="showAIChat()" style="cursor:pointer;">🤖 AI: Grok</span>
-        <span class="badge badge-bounty" onclick="openBugBounty()" style="cursor:pointer;">🐛 Bug Bounty</span>
-        <a class="badge badge-academy" href="/learn" style="cursor:pointer;text-decoration:none;">🎓 Academia</a>
-        <a class="badge badge-academy" href="/precos.html" style="cursor:pointer;text-decoration:none;">💳 Planos</a>
-        <a class="badge badge-academy" href="/dashboard.html" style="cursor:pointer;text-decoration:none;">🛡️ Painel</a>
-
-        <!-- Notification Bell -->
-        <div class="notif-bell-wrap" id="notifBellWrap">
-          <button class="notif-bell-btn" id="notifBellBtn" onclick="toggleNotifPanel()" title="Notificações e Sons">
-            <svg id="notifBellIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-            </svg>
-            <span class="notif-bell-dot" id="notifBellDot" style="display:none;"></span>
-          </button>
-
-          <!-- Notification Settings Popover -->
-          <div class="notif-panel" id="notifPanel" style="display:none;">
-            <div class="notif-panel-header">
-              <span>🔔 Notificações</span>
-              <button class="notif-panel-close" onclick="toggleNotifPanel()">✕</button>
-            </div>
-
-            <div class="notif-row">
-              <div class="notif-row-info">
-                <span class="notif-row-label">Notificações do Sistema</span>
-                <span class="notif-row-sub" id="notifPermText">Clique para ativar</span>
-              </div>
-              <label class="notif-toggle">
-                <input type="checkbox" id="chkNotifSystem" onchange="onNotifSystemToggle(this)">
-                <span class="notif-toggle-slider"></span>
-              </label>
-            </div>
-
-            <div class="notif-row">
-              <div class="notif-row-info">
-                <span class="notif-row-label">Sons de Alerta</span>
-                <span class="notif-row-sub">Início, conclusão e erros</span>
-              </div>
-              <label class="notif-toggle">
-                <input type="checkbox" id="chkNotifSound" onchange="onNotifSoundToggle(this)" checked>
-                <span class="notif-toggle-slider"></span>
-              </label>
-            </div>
-
-            <div class="notif-row notif-vol-row" id="notifVolRow">
-              <span class="notif-row-label">Volume</span>
-              <input type="range" id="notifVolume" min="0" max="100" value="60" class="notif-vol-slider" oninput="onVolumeChange(this)">
-              <span class="notif-vol-val" id="notifVolVal">60%</span>
-            </div>
-
-            <div class="notif-preview-row">
-              <button class="notif-preview-btn" onclick="notifPreview('start')" title="Testar som de início">
-                <span>▶</span> Início
-              </button>
-              <button class="notif-preview-btn" onclick="notifPreview('complete')" title="Testar som de conclusão">
-                <span>▶</span> Concluído
-              </button>
-              <button class="notif-preview-btn" onclick="notifPreview('error')" title="Testar som de erro">
-                <span>▶</span> Erro
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <button class="btn-install" id="btnInstall" onclick="installApp()" style="display: none;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          Instalar App
-        </button>
+        <a class="badge badge-academy" href="/learn" style="text-decoration:none;">Academia</a>
+        <a class="btn-login-top" href="/login">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          Entrar
+        </a>
       </div>
     </header>
 
@@ -228,10 +159,10 @@
             </div>
           </div>
           <div class="hero-cta-row">
-            <button class="btn-hero-cta" onclick="document.querySelector('.input-section').scrollIntoView({behavior:'smooth'});setTimeout(()=>document.getElementById('projectUrl').focus(),400)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-              Iniciar Auditoria
-            </button>
+            <a class="btn-hero-cta" href="/login">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+              Acessar o painel
+            </a>
             <a class="btn-hero-secondary" href="/learn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
               Ver Academia
@@ -483,424 +414,6 @@
       </div>
     </section>
 
-    <!-- Divider before input form -->
-    <div class="section-divider">
-      <span>🔍 INICIAR NOVA AUDITORIA</span>
-    </div>
-
-    <!-- Input Section -->
-    <section class="input-section">
-      <div class="input-group">
-        <label for="projectUrl">URL do Site / Aplicação Web</label>
-        <div class="input-row">
-          <input 
-            type="text" 
-            id="projectUrl" 
-            placeholder="https://seu-site.com ou https://xyzproject.supabase.co"
-            spellcheck="false"
-          >
-          <button id="btnAudit" class="btn-primary" onclick="startAudit()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
-              <circle cx="11" cy="11" r="8"/>
-              <path d="M21 21l-4.35-4.35"/>
-            </svg>
-            Iniciar Auditoria
-          </button>
-        </div>
-      </div>
-
-      <!-- Advanced options toggle -->
-      <details class="advanced-section">
-        <summary class="advanced-toggle">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-          </svg>
-          Parâmetros avançados
-        </summary>
-        <div class="advanced-content">
-          <div class="input-group">
-            <label for="anonKey">Anon Key Supabase (opcional)</label>
-            <input type="text" id="anonKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." spellcheck="false">
-          </div>
-          <div class="check-grid">
-            <label class="check-item"><input type="checkbox" id="chkREST" checked> REST API</label>
-            <label class="check-item"><input type="checkbox" id="chkRPC" checked> RPC Functions</label>
-            <label class="check-item"><input type="checkbox" id="chkGraphQL" checked> GraphQL</label>
-            <label class="check-item"><input type="checkbox" id="chkStorage" checked> Storage</label>
-            <label class="check-item"><input type="checkbox" id="chkEdge" checked> Edge Functions</label>
-            <label class="check-item"><input type="checkbox" id="chkRealtime" checked> Realtime</label>
-            <label class="check-item"><input type="checkbox" id="chkAuth" checked> Auth</label>
-            <label class="check-item"><input type="checkbox" id="chkEnv" checked> .env Exposure</label>
-            <label class="check-item"><input type="checkbox" id="chkRLS" checked> RLS Check</label>
-            <label class="check-item"><input type="checkbox" id="chkCORS" checked> CORS Headers</label>
-          </div>
-          <div class="deep-scan-divider">
-            <span>🔬 Deep Analysis Modules</span>
-          </div>
-          <div class="check-grid deep-grid">
-            <label class="check-item deep"><input type="checkbox" id="chkDeepSource" checked> 🔍 Source Code Analysis</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepRoutes" checked> 🗺️ Hidden Routes</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepVuln" checked> 🛡️ Vulnerability Scanner</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepSensitive" checked> 🔐 Sensitive Data</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepErrors" checked> 🐛 Error Detector</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepRLS" checked> 🔒 Deep RLS Check</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepRESTRPC" checked> 🔓 REST/RPC Leak</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepEdge" checked> ⚡ Edge Role Control</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepBundleKeys" checked> 🔑 Bundle Key Scan</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepStorage" checked> 📦 Deep Storage Abuse</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDeepCredPII" checked> 🕵️ Credential & PII</label>
-          </div>
-          <div class="role-mode">
-            <span class="role-label">Mode:</span>
-            <label class="radio-item"><input type="radio" name="roleMode" value="guest" checked> GUEST only</label>
-            <label class="radio-item"><input type="radio" name="roleMode" value="both"> GUEST vs USER</label>
-          </div>
-
-          <!-- Advanced Configuration -->
-          <div class="deep-scan-divider">
-            <span>⚙️ Configuração Avançada</span>
-          </div>
-          <div class="adv-config-grid">
-            <div class="adv-config-item">
-              <label for="crawlDepth">Profundidade de Crawl</label>
-              <select id="crawlDepth">
-                <option value="1">Superficial (1 nível)</option>
-                <option value="2" selected>Padrão (2 níveis)</option>
-                <option value="3">Profundo (3 níveis)</option>
-                <option value="4">Exaustivo (4 níveis)</option>
-              </select>
-            </div>
-            <div class="adv-config-item">
-              <label for="reqTimeout">Timeout por Request (ms)</label>
-              <input type="number" id="reqTimeout" value="10000" min="2000" max="60000" step="1000">
-            </div>
-            <div class="adv-config-item">
-              <label for="reqDelay">Delay entre Requests (ms)</label>
-              <input type="number" id="reqDelay" value="0" min="0" max="5000" step="100">
-            </div>
-            <div class="adv-config-item">
-              <label for="bearerToken">Bearer Token (User Mode)</label>
-              <input type="text" id="bearerToken" placeholder="eyJhbGci..." spellcheck="false">
-            </div>
-          </div>
-          <div class="adv-config-full">
-            <label for="customHeaders">Headers HTTP Customizados (JSON)</label>
-            <textarea id="customHeaders" rows="2" placeholder='{"X-Custom-Header": "valor", "Cookie": "session=abc"}'></textarea>
-          </div>
-          <div class="check-grid deep-grid" style="margin-top:0.75rem">
-            <label class="check-item deep"><input type="checkbox" id="chkPortScan" checked> 🔌 Port Scan</label>
-            <label class="check-item deep"><input type="checkbox" id="chkHTTPSmuggling"> 🚇 HTTP Smuggling</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDDoS" checked> 🌐 DDoS/DoS Resilience</label>
-            <label class="check-item deep"><input type="checkbox" id="chkBruteForce" checked> 🔓 Brute Force Check</label>
-            <label class="check-item deep"><input type="checkbox" id="chkSecurityHeaders" checked> 🛡️ Security Headers</label>
-            <label class="check-item deep"><input type="checkbox" id="chkSSL" checked> 🔒 Análise SSL/TLS</label>
-            <label class="check-item deep"><input type="checkbox" id="chkGitExposure" checked> 🔍 Git Exposure Check</label>
-            <label class="check-item deep"><input type="checkbox" id="chkOpenRedirect" checked> 🔗 Open Redirect</label>
-            <label class="check-item deep"><input type="checkbox" id="chkHydra" checked> 🔱 Hydra Credential Attack</label>
-            <label class="check-item deep"><input type="checkbox" id="chkTailscale" checked> 🕸️ Tailscale/VPN/Network</label>
-            <label class="check-item deep"><input type="checkbox" id="chkDosAdvanced" checked> 🌊 DoS Avançado (Slowloris/ReDoS)</label>
-            <label class="check-item deep"><input type="checkbox" id="chkSubdomains"> 🌐 Scan Subdomínios</label>
-            <label class="check-item deep"><input type="checkbox" id="chkScreenshot"> 📸 Screenshots (Puppeteer)</label>
-            <label class="check-item deep"><input type="checkbox" id="chkPassive"> 👁️ Modo Passivo (sem writes)</label>
-          </div>
-          <div class="adv-config-full">
-            <label for="customWordlist">Wordlist de Rotas (uma por linha)</label>
-            <textarea id="customWordlist" rows="3" placeholder="/api/endpoint-secreto&#10;/admin/painel-oculto&#10;/internal/status"></textarea>
-          </div>
-        </div>
-      </details>
-    </section>
-
-    <!-- Console Output -->
-    <section class="console-section">
-      <div class="console-header">
-        <div class="console-url" id="consoleUrl">scan://idle</div>
-        <div class="console-controls">
-          <div class="status-indicator" id="statusIndicator">
-            <span class="status-dot idle"></span>
-            <span id="statusText">Idle</span>
-          </div>
-          <button class="btn-icon" onclick="copyLogs()" title="Copy logs">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-            </svg>
-          </button>
-          <button class="btn-icon" onclick="clearConsole()" title="Clear console">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-              <polyline points="3 6 5 6 21 6"/>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-      
-      <!-- Progress bar -->
-      <div class="progress-container" id="progressContainer" style="display: none;">
-        <div class="progress-bar" id="progressBar"></div>
-        <span class="progress-text" id="progressText">0%</span>
-      </div>
-
-      <div class="console-output" id="consoleOutput">
-          <div class="console-line info">
-            <span class="line-prefix">[INFO]</span>
-            <span>Supabase Guard v3.2 — Pronto para auditoria.</span>
-          </div>
-        <div class="console-line info">
-          <span class="line-prefix">[INFO]</span>
-          <span>Insira a URL do site ou aplicação web e clique em "Iniciar Auditoria".</span>
-        </div>
-        <div class="console-cursor">█</div>
-      </div>
-    </section>
-
-    <!-- Audit Results Layout: routes sidebar (left) + main content (right) -->
-    <div class="audit-layout" id="auditLayout">
-
-      <!-- LEFT SIDEBAR: Discovered Routes (shown by JS when routes found) -->
-      <aside class="routes-sidebar" id="routesSidebar">
-        <section id="routesSection">
-          <div style="background:#0d0d14;border:1px solid #1a1a2e;border-radius:12px;padding:20px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
-              <h3 style="color:#00d4ff;font-size:0.9rem;letter-spacing:1px;">🗺️ ROTAS DESCOBERTAS</h3>
-              <span id="routesCount" style="background:#1a1a2e;color:#aaa;padding:4px 12px;border-radius:20px;font-size:11px;"></span>
-            </div>
-            <div id="routesFilters" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"></div>
-            <div id="routesList" style="max-height:calc(100vh - 220px);overflow-y:auto;"></div>
-          </div>
-        </section>
-      </aside>
-
-      <!-- RIGHT MAIN: Score, Results, Evidence -->
-      <div class="audit-main">
-
-    <!-- Score Card (hidden until audit complete) -->
-    <section class="score-section" id="scoreSection" style="display: none;">
-      <div class="score-card">
-        <div class="score-circle" id="scoreCircle">
-          <svg viewBox="0 0 120 120">
-            <circle cx="60" cy="60" r="54" fill="none" stroke="#1a1a2e" stroke-width="8"/>
-            <circle id="scoreArc" cx="60" cy="60" r="54" fill="none" stroke="#00ff41" stroke-width="8" 
-              stroke-dasharray="339.292" stroke-dashoffset="339.292" stroke-linecap="round"
-              transform="rotate(-90 60 60)"/>
-          </svg>
-          <div class="score-value">
-            <span id="scoreNumber">0</span>
-            <span class="score-label" id="scoreGrade">-</span>
-          </div>
-        </div>
-        <div class="score-details">
-          <h3 id="scoreTitle">Security Score</h3>
-          <div class="score-stats">
-            <div class="stat pass"><span id="statPass">0</span> Passed</div>
-            <div class="stat fail"><span id="statFail">0</span> Failed</div>
-            <div class="stat warn"><span id="statWarn">0</span> Warnings</div>
-            <div class="stat info"><span id="statInfo">0</span> Info</div>
-          </div>
-          <div class="score-meta" id="scoreMeta"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Results Table (hidden until audit complete) -->
-    <section class="results-section" id="resultsSection" style="display: none;">
-      <div class="results-header">
-        <h3>Resultados Detalhados</h3>
-        <div class="results-filters">
-          <button class="filter-btn active" onclick="filterResults('all')">Todos</button>
-          <button class="filter-btn" onclick="filterResults('FAIL')">Falhas</button>
-          <button class="filter-btn" onclick="filterResults('WARN')">Alertas</button>
-          <button class="filter-btn" onclick="filterResults('PASS')">Aprovados</button>
-        </div>
-      </div>
-      <div class="results-list" id="resultsList"></div>
-    </section>
-
-    <!-- Evidence Section (signature only — actions moved to left sidebar) -->
-    <section class="evidence-section" id="evidenceSection" style="display: none;">
-      <div class="evidence-card">
-        <h3>🔐 Evidência Assinada</h3>
-        <div class="evidence-details" id="evidenceDetails"></div>
-      </div>
-    </section>
-
-      </div><!-- /.audit-main -->
-    </div><!-- /.audit-layout -->
-
-    <!-- OSINT / Internet Footprint Section -->
-    <section class="osint-section" id="osintSection" style="display:none;">
-      <div class="osint-header">
-        <div class="osint-title-row">
-          <span class="osint-icon">🌐</span>
-          <div>
-            <h2 class="osint-title">Varredura OSINT — Pegada Digital</h2>
-            <p class="osint-subtitle">Descubra onde o site aparece na internet, redes sociais, repositórios e menções públicas</p>
-          </div>
-        </div>
-        <button class="osint-close-btn" onclick="closeOSINT()" title="Fechar">✕</button>
-      </div>
-
-      <!-- Progress Bar -->
-      <div class="osint-progress-wrap" id="osintProgressWrap">
-        <div class="osint-progress-label" id="osintProgressLabel">Iniciando varredura…</div>
-        <div class="osint-progress-bar"><div class="osint-progress-fill" id="osintProgressFill" style="width:0%"></div></div>
-        <div class="osint-steps" id="osintSteps"></div>
-      </div>
-
-      <!-- Results -->
-      <div class="osint-results" id="osintResults" style="display:none;">
-
-        <!-- Summary row -->
-        <div class="osint-summary" id="osintSummary"></div>
-
-        <!-- Tabs -->
-        <div class="osint-tabs">
-          <button class="osint-tab active" data-tab="social" onclick="switchOsintTab('social', this)">📱 Redes Sociais</button>
-          <button class="osint-tab" data-tab="mentions" onclick="switchOsintTab('mentions', this)">💬 Menções</button>
-          <button class="osint-tab" data-tab="tech" onclick="switchOsintTab('tech', this)">💻 Técnico</button>
-          <button class="osint-tab" data-tab="dorks" onclick="switchOsintTab('dorks', this)">🔍 Google Dorks</button>
-        </div>
-
-        <!-- Tab panels -->
-        <div class="osint-tab-panel" id="osint-panel-social"></div>
-        <div class="osint-tab-panel" id="osint-panel-mentions" style="display:none;"></div>
-        <div class="osint-tab-panel" id="osint-panel-tech" style="display:none;"></div>
-        <div class="osint-tab-panel" id="osint-panel-dorks" style="display:none;"></div>
-      </div>
-    </section>
-
-    <!-- AI Chat Section -->
-    <section class="ai-chat-section" id="aiChatSection" style="display: none;">
-      <div class="ai-chat-container">
-        <div class="ai-chat-header">
-          <div class="ai-chat-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
-              <path d="M12 2a10 10 0 1 0 10 10H12V2z"/>
-              <path d="M12 2a10 10 0 0 1 10 10"/>
-              <circle cx="12" cy="12" r="3"/>
-            </svg>
-            <h3>🤖 AI Security Assistant</h3>
-            <span class="ai-badge">Grok AI</span>
-          </div>
-          <p class="ai-chat-desc">Converse com a IA sobre os resultados da auditoria. Pergunte sobre vulnerabilidades, chaves expostas, como corrigir problemas, etc.</p>
-        </div>
-        
-        <div class="ai-messages" id="aiMessages">
-          <div class="ai-message ai-message-bot">
-            <div class="ai-avatar">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-                <path d="M12 2a10 10 0 1 0 10 10H12V2z"/>
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
-            </div>
-            <div class="ai-message-content">
-              <p>Olá! Sou o assistente de segurança do Supabase Guard. Posso analisar os resultados da sua auditoria e fornecer:</p>
-              <ul>
-                <li>🔴 <strong>Vulnerabilidades críticas</strong> encontradas</li>
-                <li>🔑 <strong>Chaves e tokens</strong> expostos</li>
-                <li>🛠️ <strong>Como corrigir</strong> cada problema</li>
-                <li>📊 <strong>Análise técnica</strong> detalhada</li>
-              </ul>
-              <p><em>Exemplos de perguntas:</em></p>
-              <ul>
-                <li>"Quais são as vulnerabilidades críticas?"</li>
-                <li>"Quais chaves de API estão expostas?"</li>
-                <li>"Como corrigir os problemas de RLS?"</li>
-                <li>"O que afeta minha nota de segurança?"</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        
-        <div class="ai-input-container">
-          <input 
-            type="text" 
-            id="aiQuestion" 
-            class="ai-input" 
-            placeholder="Faça uma pergunta sobre a auditoria..."
-            onkeypress="if(event.key==='Enter')sendAIQuestion()"
-          >
-          <button class="ai-send-btn" onclick="sendAIQuestion()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-              <line x1="22" y1="2" x2="11" y2="13"/>
-              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-            </svg>
-          </button>
-        </div>
-        
-        <div class="ai-quick-questions">
-          <button class="quick-btn" onclick="sendAIQuestion('Quais são as vulnerabilidades críticas encontradas?')">
-            🔴 Vulnerabilidades críticas
-          </button>
-          <button class="quick-btn" onclick="sendAIQuestion('Quais chaves de API ou tokens estão expostos?')">
-            🔑 Chaves expostas
-          </button>
-          <button class="quick-btn" onclick="sendAIQuestion('Como corrigir os problemas de segurança?')">
-            🛠️ Como corrigir
-          </button>
-          <button class="quick-btn" onclick="sendAIQuestion('Liste todos os dados sensíveis encontrados na auditoria')">
-            📋 Dados sensíveis
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Audit History Section -->
-    <section class="history-section" id="historySection" style="display: none;">
-      <div class="history-header">
-        <h3>📊 Histórico de Auditorias</h3>
-        <div class="history-actions">
-          <button class="btn-history" onclick="loadAuditHistory()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-              <polyline points="23 4 23 10 17 10"></polyline>
-              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-            </svg>
-            Atualizar
-          </button>
-          <button class="btn-history btn-supabase" onclick="showSupabaseAudits()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            </svg>
-            Ver do Supabase
-          </button>
-        </div>
-      </div>
-      
-      <div class="history-stats" id="historyStats">
-        <div class="stat-card">
-          <span class="stat-number" id="localAuditsCount">0</span>
-          <span class="stat-label">Locais</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-number" id="supabaseAuditsCount">0</span>
-          <span class="stat-label">Supabase</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-number" id="totalAuditsCount">0</span>
-          <span class="stat-label">Total</span>
-        </div>
-      </div>
-
-      <div class="history-list" id="historyList">
-        <div class="history-loading" id="historyLoading" style="display: none;">
-          <div class="spinner"></div>
-          <span>Carregando auditorias...</span>
-        </div>
-        <div class="history-empty" id="historyEmpty">
-          <p>Nenhuma auditoria encontrada.</p>
-          <p>Execute uma auditoria para começar!</p>
-        </div>
-      </div>
-
-      <div class="history-supabase-details" id="supabaseDetails" style="display: none;">
-        <h4>Detalhes da Auditoria (Supabase)</h4>
-        <div class="supabase-audit-info" id="supabaseAuditInfo"></div>
-        <div class="supabase-vulnerabilities" id="supabaseVulnerabilities"></div>
-      </div>
-    </section>
-
-    <!-- Footer -->
     <footer class="footer">
       <div class="footer-glow-line"></div>
 
@@ -942,14 +455,10 @@
         <div class="footer-col">
           <h4 class="footer-col-title">⚡ Acesso Rápido</h4>
           <nav class="footer-nav">
-            <a onclick="document.getElementById('projectUrl').focus();window.scrollTo({top:0,behavior:'smooth'})">🔍 Nova Auditoria</a>
-            <a onclick="showAIChat()">🤖 Chat com IA</a>
-            <a href="/learn">🎓 Academia de Segurança</a>
-            <a onclick="openBugBounty()">🐛 Bug Bounty Report</a>
-            <a onclick="toggleHistory()">📊 Histórico de Auditorias</a>
-            <a onclick="openChecklist ? openChecklist() : null">📋 Checklist de Segurança</a>
-            <a onclick="openScriptsPage ? openScriptsPage() : null">🐍 Scripts Python Blue Team</a>
-            <a onclick="openTerminal ? openTerminal() : null">🖥️ Terminal de Segurança</a>
+            <a href="/login">Entrar no painel</a>
+            <a href="/learn">Academia de Segurança</a>
+            <a href="#infoDetecta">O que detectamos</a>
+            <a href="#infoComoFunciona">Como funciona</a>
           </nav>
         </div>
 
@@ -992,15 +501,13 @@
         <div class="footer-col">
           <h4 class="footer-col-title">📋 Informações</h4>
           <nav class="footer-nav">
-            <a onclick="showHowItWorks()">❓ Como a auditoria funciona</a>
-            <a onclick="showTerms()">📄 Termos de Uso</a>
-            <a onclick="showPrivacy()">🔒 Política de Privacidade</a>
-            <a onclick="showContact()">✉️ Contato & Suporte</a>
+            <a href="#infoBeneficios">Benefícios</a>
+            <a href="mailto:contato@estevamsouza.com.br">Contato</a>
           </nav>
           <div class="footer-live-stats">
             <div class="footer-stat-item">
-              <span id="footerAuditCount" class="footer-stat-number">—</span>
-              <span class="footer-stat-label">Auditorias na sessão</span>
+              <span class="footer-stat-number">ISO</span>
+              <span class="footer-stat-label">27001 / 27002 no relatório</span>
             </div>
             <div class="footer-stat-item">
               <span class="footer-stat-number">40+</span>
@@ -1020,11 +527,9 @@
         <div class="footer-bottom-left">
           <p class="footer-copyright">© 2024–2026 Supabase Guard. Todos os direitos reservados.</p>
           <div class="footer-legal-links">
-            <a onclick="showTerms()">Termos</a>
+            <a href="/login">Acesso restrito</a>
             <span>•</span>
-            <a onclick="showPrivacy()">Privacidade</a>
-            <span>•</span>
-            <a onclick="showContact()">Contato</a>
+            <a href="mailto:contato@estevamsouza.com.br">Contato</a>
           </div>
         </div>
         <div class="footer-bottom-right">
@@ -1038,172 +543,6 @@
     </footer>
   </div>
 
-  <!-- Modals -->
-  <div class="modal-overlay" id="modalOverlay" style="display:none;" onclick="closeModal()">
-    <div class="modal-content" onclick="event.stopPropagation()">
-      <button class="modal-close" onclick="closeModal()">×</button>
-      <div id="modalBody"></div>
-    </div>
-  </div>
-
-  <!-- Floating AI Button -->
-  <button class="floating-ai-btn" id="floatingAIBtn" onclick="showAIChat()">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M12 2a10 10 0 1 0 10 10H12V2z"/>
-      <path d="M12 2a10 10 0 0 1 10 10"/>
-      <circle cx="12" cy="12" r="3"/>
-    </svg>
-  </button>
-
-  <!-- ═══ ACTIONS SIDEBAR (fixed left, shown after audit) ══════════ -->
-  <aside class="actions-sidebar" id="actionsSidebar">
-    <div class="asb-header">
-      <span class="asb-title">RELATÓRIOS</span>
-      <button class="asb-toggle" id="asbToggle" onclick="toggleActionsSidebar()" title="Minimizar painel">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14">
-          <polyline points="15 18 9 12 15 6"/>
-        </svg>
-      </button>
-    </div>
-
-    <nav class="asb-list" id="asbList">
-
-      <!-- Grupo: Exportar -->
-      <div class="asb-group-label">Exportar</div>
-      <button class="asb-btn" onclick="downloadReportPDF()" title="Download PDF">
-        <span class="asb-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-          </svg>
-        </span>
-        <span class="asb-label">Download PDF</span>
-      </button>
-      <button class="asb-btn" onclick="downloadReportHTML()" title="Download HTML">
-        <span class="asb-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <polyline points="16 18 22 12 16 6"/>
-            <polyline points="8 6 2 12 8 18"/>
-          </svg>
-        </span>
-        <span class="asb-label">Download HTML</span>
-      </button>
-      <button class="asb-btn" onclick="downloadReport()" title="Download JSON">
-        <span class="asb-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-        </span>
-        <span class="asb-label">Download JSON</span>
-      </button>
-      <button class="asb-btn" id="btnScrape" onclick="downloadSourceCode()" title="Download Código-Fonte">
-        <span class="asb-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <path d="M4 17l6-6-6-6"/>
-            <path d="M12 19h8"/>
-          </svg>
-        </span>
-        <span class="asb-label">Código-Fonte (ZIP)</span>
-      </button>
-
-      <div class="asb-divider"></div>
-
-      <!-- Grupo: Visualizar -->
-      <div class="asb-group-label">Visualizar</div>
-      <button class="asb-btn" onclick="viewReportHTML()" title="Relatório Completo">
-        <span class="asb-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-            <circle cx="12" cy="12" r="3"/>
-          </svg>
-        </span>
-        <span class="asb-label">Relatório Completo</span>
-      </button>
-      <button class="asb-btn" onclick="viewAuditPage()" title="Dashboard da Auditoria">
-        <span class="asb-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          </svg>
-        </span>
-        <span class="asb-label">Dashboard</span>
-      </button>
-
-      <div class="asb-divider"></div>
-
-      <!-- Grupo: Ferramentas -->
-      <div class="asb-group-label">Ferramentas</div>
-      <button class="asb-btn" id="btnAIChat" onclick="showAIChat()" title="Chat com IA">
-        <span class="asb-icon">🤖</span>
-        <span class="asb-label">Chat com IA</span>
-      </button>
-      <button class="asb-btn" id="btnChecklist" onclick="openChecklist()" style="display:none" title="Checklist do Cliente">
-        <span class="asb-icon">📋</span>
-        <span class="asb-label">Checklist Cliente</span>
-      </button>
-      <button class="asb-btn" id="btnChecklistExport" onclick="downloadChecklistHTML()" style="display:none" title="Exportar Checklist">
-        <span class="asb-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-        </span>
-        <span class="asb-label">Exportar Checklist</span>
-      </button>
-      <button class="asb-btn" id="btnISO" onclick="openISO()" style="display:none" title="Conformidade ISO">
-        <span class="asb-icon">🏅</span>
-        <span class="asb-label">Conformidade ISO</span>
-      </button>
-      <button class="asb-btn" id="btnBugBounty" onclick="openBugBounty()" style="display:none" title="Bug Bounty Report">
-        <span class="asb-icon">🐛</span>
-        <span class="asb-label">Bug Bounty Report</span>
-      </button>
-      <button class="asb-btn" id="btnConsulting" onclick="openConsulting()" style="display:none" title="Proposta de Consultoria">
-        <span class="asb-icon">📄</span>
-        <span class="asb-label">Proposta Consultoria</span>
-      </button>
-      <button class="asb-btn" id="btnPythonScripts" onclick="openScriptsPage()" style="display:none" title="Scripts Python">
-        <span class="asb-icon">🐍</span>
-        <span class="asb-label">Scripts Python</span>
-      </button>
-      <button class="asb-btn asb-btn-terminal" id="btnTerminal" onclick="openTerminal()" style="display:none" title="Terminal de Segurança">
-        <span class="asb-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-            <polyline points="4 17 10 11 4 5"/>
-            <line x1="12" y1="19" x2="20" y2="19"/>
-          </svg>
-        </span>
-        <span class="asb-label">Terminal Segurança</span>
-      </button>
-      <button class="asb-btn asb-btn-osint" id="btnOSINT" onclick="startOSINT()" style="display:none" title="Varredura OSINT — Pegada Digital">
-        <span class="asb-icon">🌐</span>
-        <span class="asb-label">Varredura OSINT</span>
-      </button>
-      <button class="asb-btn" id="btnDarkWeb" onclick="openDarkWeb()" style="display:none" title="Inteligência Dark Web / Deep Web">
-        <span class="asb-icon" id="btnDarkWebIcon">🕸️</span>
-        <span class="asb-label" id="btnDarkWebLabel">Dark Web Intel</span>
-      </button>
-      <button class="asb-btn asb-btn-credentials" id="btnCredentials" onclick="openCredentials()" style="display:none" title="Credenciais Expostas & Metadados">
-        <span class="asb-icon">🔑</span>
-        <span class="asb-label">Credenciais Expostas</span>
-      </button>
-      <button class="asb-btn asb-btn-ddos" id="btnDDoS" onclick="openDDoS()" style="display:none" title="Teste de Resiliência DDoS">
-        <span class="asb-icon">⚡</span>
-        <span class="asb-label">Teste DDoS</span>
-      </button>
-      <button class="asb-btn asb-btn-bruteforce" id="btnBruteforce" onclick="openBruteforce()" style="display:none" title="Teste de Força Bruta — Login">
-        <span class="asb-icon">🔓</span>
-        <span class="asb-label">Força Bruta</span>
-      </button>
-
-    </nav>
-  </aside>
-
-  <!-- Toast notification container -->
-  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
-
-  <script src="app.js"></script>
+  <script src="/landing.js"></script>
 </body>
 </html>
