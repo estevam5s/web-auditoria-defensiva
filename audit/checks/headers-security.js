@@ -155,8 +155,19 @@ async function checkSecurityHeaders(config, emit) {
 
   if (emit) emit({ type: 'progress-detail', message: '🛡️ Analisando security headers...' });
 
-  // Get headers from the base URL
-  const response = await httpGet(baseUrl, 8000);
+  // Headers da resposta FINAL (seguindo redirects), como o navegador vê o site.
+  const { safeFetch, usableForHeaders, pickMainPage } = require('../helpers/http');
+  const fetched = await safeFetch(baseUrl, { timeout: 10000 });
+  const response = pickMainPage(fetched, config);
+  if (!response) {
+    return [{
+      check: '🛡️ Security Headers — Geral',
+      status: 'ERROR',
+      severity: 'info',
+      message: `Inconclusivo: o site respondeu HTTP ${fetched.status || 'sem resposta'}${fetched.error ? ' (' + fetched.error + ')' : ''}. Headers não avaliados.`,
+      details: { url: baseUrl, status: fetched.status, recommendation: 'Confirme se a URL está acessível e repita a auditoria.' }
+    }];
+  }
   const headers = response.headers || {};
 
   // Analyze each security header

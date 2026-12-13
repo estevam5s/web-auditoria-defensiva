@@ -4,7 +4,7 @@
     console errors, and code quality issues in production sites
     ═══════════════════════════════════════════════════════════════════ */
 
-const { safeFetch, supabaseHeaders } = require('../helpers/http');
+const { safeFetch, supabaseHeaders, usableForHeaders, pickMainPage } = require('../helpers/http');
 
 async function deepErrorDetector(config, emit) {
   const results = [];
@@ -81,7 +81,8 @@ async function deepErrorDetector(config, emit) {
   // ═══════════ 2. Broken Resources Detection ═══════════
   emit({ type: 'log', level: 'info', message: `[Error Detector] Detectando recursos quebrados (links, scripts, imagens)...` });
   
-  const mainPage = await safeFetch(baseUrl, { timeout: 15000 });
+  const mainPageRaw = await safeFetch(baseUrl, { timeout: 15000 });
+  const mainPage = pickMainPage(mainPageRaw, config) || mainPageRaw;
   const brokenResources = [];
 
   if (mainPage.ok && mainPage.text) {
@@ -262,8 +263,10 @@ async function deepErrorDetector(config, emit) {
     // Fine - HTTP may not be available
   }
   
-  // Check HSTS
-  if (mainPage.headers?.['strict-transport-security']) {
+  // Check HSTS (só com resposta válida do site; página de bloqueio não tem os headers reais)
+  if (!usableForHeaders(mainPage)) {
+    // inconclusivo: não acusa HSTS ausente
+  } else if (mainPage.headers?.['strict-transport-security']) {
     const hsts = mainPage.headers['strict-transport-security'];
     const maxAge = parseInt(hsts.match(/max-age=(\d+)/)?.[1] || '0');
     

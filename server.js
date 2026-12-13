@@ -154,7 +154,9 @@ const aiLimiter     = createRateLimiter(20, 60_000);  // 20 req/min por IP
 const osintLimiter  = createRateLimiter(3, 60_000);   // 3 req/min por IP (OSINT é pesado)
 const dbLimiter     = createRateLimiter(30, 60_000);  // 30 req/min por IP (consultas ao DB)
 
-app.use(express.json({ limit: '1mb', verify: (req, _res, buf) => { req.rawBody = buf; } }));
+const jsonSmall = express.json({ limit: '1mb', verify: (req, _res, buf) => { req.rawBody = buf; } });
+const jsonLockfile = express.json({ limit: '16mb' }); // upload de lockfile na auditoria de código
+app.use((req, res, next) => (req.path === '/api/repo-audit' ? jsonLockfile : jsonSmall)(req, res, next));
 
 // ─── Billing / SaaS (Stripe + Supabase) ───────────────────────────
 // Instalação privada (VPS): sem cadastro nem cobrança. Billing só com ENABLE_BILLING=1.
@@ -193,6 +195,30 @@ app.use((req, res, next) => {
 // Tudo é privado, menos landing, /login e Academia. Não há rota de cadastro.
 app.use(auth.gate());
 auth.mount(app, { forgetAudit: (id) => auditStore.delete(id) });
+const repoAudit = require('./lib/repo-audit');
+repoAudit.mount(app, { logActivity: auth.logActivity, clientIp: auth.clientIp });
+// Controle de acesso por auditoria: cada usuário só abre as próprias; admin abre todas.
+async function ownsAudit(req, id) {
+  if (!id || req.user?.role === 'admin') return true;
+  if (auditOwner.has(id)) return auditOwner.get(id) === req.user?.id;
+  if (!process.env.DATABASE_URL) return true;
+  const { rows } = await db.query('SELECT user_id FROM audits WHERE audit_id = $1', [String(id)]);
+  return !rows[0] || rows[0].user_id === req.user?.id; // inexistente: a rota responde 404 normalmente
+}
+const auditParamGuard = async (req, res, next, id) => {
+  try {
+    if (await ownsAudit(req, id)) return next();
+    return req.path.startsWith('/api/') ? res.status(404).json({ error: 'Auditoria não encontrada.' }) : res.redirect(302, '/painel#historico');
+  } catch (e) { next(e); }
+};
+app.param('id', auditParamGuard);
+app.param('auditId', auditParamGuard);
+app.use(async (req, res, next) => {
+  const id = req.method === 'POST' && req.body && typeof req.body.auditId === 'string' ? req.body.auditId : null;
+  if (!id) return next();
+  try { if (await ownsAudit(req, id)) return next(); res.status(404).json({ error: 'Auditoria não encontrada.' }); } catch (e) { next(e); }
+});
+app.get('/validacao/:id', (req, res) => res.sendFile(path.join(__dirname, 'public', 'validacao.html')));
 
 // ─── Cache-control: no-cache para arquivos que mudam a cada deploy ─
 // O SW também usa /api/version para invalidar automaticamente
@@ -1551,6 +1577,7 @@ app.use((err, req, res, _next) => {
 // Banco da VPS: cria as tabelas na subida
 if (process.env.DATABASE_URL) {
   db.migrate()
+    .then(() => db.query(repoAudit.SCHEMA))
     .then(() => { console.log('[db] schema ok'); auth.startHousekeeping(); })
     .catch(e => console.error('[db] falha na migração:', e.message));
 } else {

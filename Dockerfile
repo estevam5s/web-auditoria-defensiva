@@ -1,4 +1,5 @@
 FROM node:20-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production PORT=3000 PUPPETEER_SKIP_DOWNLOAD=1
 WORKDIR /app
 COPY package.json ./

@@ -1,7 +1,7 @@
 /*  CHECK: CORS Headers
     Tests CORS configuration for overly permissive settings */
 
-const { safeFetch, supabaseHeaders } = require('../helpers/http');
+const { safeFetch, supabaseHeaders, pickMainPage, usableForHeaders } = require('../helpers/http');
 
 async function checkCORSConfig(config) {
   const results = [];
@@ -75,7 +75,8 @@ async function checkCORSConfig(config) {
   }
 
   // 2. Check security headers
-  const mainRes = await safeFetch(baseUrl, { headers });
+  const mainRes = pickMainPage(await safeFetch(baseUrl, { headers }), config) || { headers: {} };
+  if (!usableForHeaders(mainRes)) return results.length ? results : [{ check: 'Security Headers', status: 'ERROR', severity: 'info', message: 'Inconclusivo: a página principal não respondeu com conteúdo utilizável.' }];
   const secHeaders = {
     'strict-transport-security': mainRes.headers['strict-transport-security'],
     'x-frame-options': mainRes.headers['x-frame-options'],

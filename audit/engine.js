@@ -57,6 +57,14 @@ const { checkOpenRedirect }  = require('./checks/open-redirect');
 const { checkDDoSResilience } = require('./checks/ddos-check');
 const { checkBruteForce } = require('./checks/brute-force');
 const { checkSecurityHeaders } = require('./checks/headers-security');
+const { checkDependencyOSV } = require('./checks/dependency-osv');
+const { validateAudit, ruleFor } = require('./validation');
+const { probeSupabase, detectChallenge, safeFetch } = require('./helpers/http');
+// Verificações que só fazem sentido contra uma API Supabase.
+const SUPABASE_ONLY = new Set(['REST API Exposure', 'RPC Exposure', 'GraphQL Exposure', '🔷 GraphQL Deep Scan', 'Storage Buckets', 'Edge Functions',
+  'Realtime Channels', 'Auth Endpoints', '🔐 Auth Settings Deep', 'RLS Policy Check', 'Open Signup', 'JWT Configuration', '📡 OpenAPI Introspection',
+  '🔍 REST Scan Deep', '🔗 Relationship RLS Scan', '🔒 Deep RLS Misconfiguration', '🔓 REST/RPC Data Leak (GUEST/USER)', '⚡ Edge Function Role Control',
+  '📦 Deep Storage Abuse', '🧑‍💼 SaaS Customer Data Exposure']);
 const { checkHydraSimulation } = require('./checks/hydra-simulation');
 const { checkTailscaleNetwork } = require('./checks/tailscale-network');
 const { checkDosAdvanced } = require('./checks/dos-advanced');
@@ -269,6 +277,13 @@ async function runFullAudit(config, emit) {
   // Store original website URL before auto-detect may override projectUrl with supabase URL
   config._websiteUrl = config.projectUrl;
 
+  // Captura base do site ANTES das varreduras pesadas: se o WAF/CDN bloquear o scanner depois
+  // (429, desafio, 5xx), as verificações de headers usam esta resposta em vez de acusar falha falsa.
+  try {
+    config._baseline = await safeFetch(config._websiteUrl, { timeout: 15000 });
+    emit({ type: 'log', level: 'info', message: `[Baseline] ${config._websiteUrl} → HTTP ${config._baseline.status}${config._baseline.url && config._baseline.url !== config._websiteUrl ? ' (final: ' + config._baseline.url + ')' : ''}` });
+  } catch (_) { config._baseline = null; }
+
   const checks = [
     { name: '🔑 Auto-Detect Credentials', fn: runAutoDetect, enabled: config.options.checkAutoDetect !== false, usesEmit: true },
     { name: 'DNS & Connectivity', fn: checkDNSInfo, enabled: true },
@@ -295,7 +310,7 @@ async function runFullAudit(config, emit) {
     // ── NEW v3: DDoS, Brute Force & Security Headers ──
     { name: '🌐 DDoS & DoS Resilience', fn: checkDDoSResilience, enabled: config.options.checkDDoS !== false, usesEmit: true },
     { name: '🔓 Brute Force Login Check', fn: checkBruteForce, enabled: config.options.checkBruteForce !== false, usesEmit: true },
-    { name: '🛡️ Security Headers Analysis', fn: checkSecurityHeaders, enabled: config.options.checkSecurityHeaders !== false, usesEmit: true },
+    { name: '🛡️ Security Headers Analysis', fn: checkSecurityHeaders, enabled: config.options.checkSecurityHeaders !== false, usesEmit: true, useWebsiteUrl: true },
     { name: '🔱 Hydra Credential Attack Check', fn: checkHydraSimulation, enabled: config.options.checkHydra !== false, usesEmit: true, useWebsiteUrl: true },
     { name: '🌐 Tailscale & Network Security', fn: checkTailscaleNetwork, enabled: config.options.checkTailscale !== false, usesEmit: true, useWebsiteUrl: true },
     { name: '🌊 Advanced DoS Analysis', fn: checkDosAdvanced, enabled: config.options.checkDosAdvanced !== false, usesEmit: true, useWebsiteUrl: true },
@@ -318,6 +333,8 @@ async function runFullAudit(config, emit) {
     { name: '📦 Deep Storage Abuse', fn: deepStorageCheck, enabled: config.options.checkDeepStorage !== false, usesEmit: true },
     { name: '🕵️ Credential & PII Detector', fn: deepCredentialPIIDetector, enabled: config.options.checkDeepCredPII !== false, usesEmit: true, useWebsiteUrl: true },
     { name: '🧑‍💼 SaaS Customer Data Exposure', fn: saasCustomerDataCheck, enabled: config.options.checkSaasPII !== false, usesEmit: true },
+    // ── Dependências do front-end × base OSV (checagem de dependências da skill Cloudflare) ──
+    { name: '📦 Dependências conhecidas (OSV)', fn: checkDependencyOSV, enabled: config.options.checkDependencies !== false, usesEmit: true, useWebsiteUrl: true },
     { name: '🔧 Stack Detection', fn: detectStack, enabled: true, usesEmit: true, useWebsiteUrl: true },
   ];
 
@@ -329,8 +346,19 @@ async function runFullAudit(config, emit) {
     total: enabledChecks.length
   });
 
+  let supabaseApi = null; // decidido depois do auto-detect
+  const skippedSupabase = [];
   for (let i = 0; i < enabledChecks.length; i++) {
     const check = enabledChecks[i];
+    if (SUPABASE_ONLY.has(check.name)) {
+      if (supabaseApi === null) {
+        supabaseApi = await probeSupabase(config.projectUrl).catch(() => false);
+        emit({ type: 'log', level: 'info', message: supabaseApi
+          ? `[Escopo] API Supabase confirmada em ${config.projectUrl}.`
+          : `[Escopo] ${config.projectUrl} não expõe API Supabase: as verificações específicas de Supabase serão puladas.` });
+      }
+      if (!supabaseApi) { skippedSupabase.push(check.name.replace(/^[^\p{L}]+/u, '')); continue; }
+    }
     
     emit({
       type: 'progress',
@@ -380,7 +408,25 @@ async function runFullAudit(config, emit) {
         if (catalogData.findings) config._relationshipResults = catalogData.findings;
         if (catalogData.schema) config._graphqlResults = catalogData.schema;
         if (catalogData.detected) {
-          if (catalogData.detected.supabaseUrl) {
+          let supabaseAlive = !!catalogData.detected.supabaseUrl;
+          if (supabaseAlive) {
+            // Só troca o alvo se o projeto detectado existir: refs mortas no bundle geravam falsos críticos.
+            try {
+              await require('dns').promises.lookup(new URL(catalogData.detected.supabaseUrl).hostname);
+            } catch (_) {
+              supabaseAlive = false;
+              const dead = {
+                check: 'Auto-Detect — Projeto Supabase inexistente',
+                status: 'INFO',
+                severity: 'info',
+                message: `O bundle referencia ${catalogData.detected.supabaseUrl}, mas o domínio não resolve (projeto removido ou pausado). As verificações seguem no site original.`,
+                details: { detectedUrl: catalogData.detected.supabaseUrl, recommendation: 'Remova referências a projetos antigos do código do front-end.' }
+              };
+              results.push(dead);
+              emit({ type: 'result', data: dead });
+            }
+          }
+          if (supabaseAlive) {
             // Update projectUrl to the Supabase API URL for subsequent Supabase checks
             // _websiteUrl keeps the original website URL for web-focused checks
             config.projectUrl = catalogData.detected.supabaseUrl;
@@ -409,6 +455,55 @@ async function runFullAudit(config, emit) {
     await new Promise(r => setTimeout(r, 300));
   }
 
+  if (skippedSupabase.length) {
+    const r = { check: 'Escopo — Verificações de Supabase', status: 'INFO', severity: 'info',
+      message: `${skippedSupabase.length} verificação(ões) específicas de Supabase não se aplicam: ${config.projectUrl} não expõe /auth/v1 nem /rest/v1.`,
+      details: { skipped: skippedSupabase, recommendation: 'Para auditar o banco, informe a URL do projeto Supabase (https://<ref>.supabase.co) e a anon key.' } };
+    results.push(r); emit({ type: 'result', data: r });
+  }
+  // O CDN/WAF passou a bloquear o scanner? Os resultados depois do bloqueio ficam incompletos.
+  try {
+    const after = await safeFetch(config._websiteUrl || config.projectUrl, { timeout: 10000 });
+    const ch = detectChallenge(after);
+    if (ch) {
+      const r = { check: 'Escopo — Proteção anti-bot ativa', status: 'INFO', severity: 'info',
+        message: `${ch} passou a desafiar o scanner durante a varredura (HTTP ${after.status}). É uma defesa funcionando; verificações feitas depois do bloqueio podem ter ficado inconclusivas.`,
+        details: { protection: ch, status: after.status, recommendation: 'Para uma varredura completa, libere o IP do scanner no WAF durante a janela de teste.' } };
+      results.push(r); emit({ type: 'result', data: r });
+      config._challenge = ch;
+    }
+  } catch (_) {}
+
+  // ── Segunda checagem (metodologia Cloudflare security-audit) ──
+  // Reverifica exposições por um caminho independente, separa confirmado / a validar / hardening / descartado
+  // e ajusta a severidade ao impacto demonstrado ANTES de calcular a nota.
+  emit({ type: 'progress', message: 'Validando achados (segunda checagem)...', step: enabledChecks.length, total: enabledChecks.length });
+  let validation = null;
+  try {
+    validation = await validateAudit({ projectUrl: config._websiteUrl || config.projectUrl, results }, emit);
+    const byCheck = new Map();
+    for (const [verdict, list] of [['confirmed', validation.confirmed], ['needs_validation', validation.needs_validation], ['hardening', validation.hardening], ['rejected', validation.rejected]]) {
+      for (const f of list) byCheck.set(f.check, { verdict, f });
+    }
+    for (const r of results) {
+      const hit = byCheck.get(r.check);
+      if (!hit) continue;
+      r.verdict = hit.verdict;
+      r.attackClass = hit.f.attackClass;
+      r.cwe = hit.f.cwe;
+      if (hit.f.evidence) r.validationEvidence = hit.f.evidence;
+      if (hit.verdict === 'rejected') {
+        r.originalStatus = r.status; r.originalSeverity = r.severity;
+        r.status = 'INFO'; r.severity = 'info';
+        r.message = `[Descartado na reverificação] ${r.message}`;
+      } else if (hit.verdict === 'hardening' && hit.f.severity !== r.severity) {
+        r.originalSeverity = r.severity; r.severity = hit.f.severity;
+      }
+    }
+  } catch (e) {
+    emit({ type: 'log', level: 'warn', message: `[Validação] falhou: ${e.message}` });
+  }
+
   const score = calculateScore(results);
   const grade = getScoreGrade(score);
   const productionReady = getProductionVerdict(score, results);
@@ -434,6 +529,7 @@ async function runFullAudit(config, emit) {
     errors: results.filter(r => r.status === 'ERROR').length,
     info: results.filter(r => r.status === 'INFO').length,
     duration: `${duration}s`,
+    validation,
     results,
     catalogData: {
       openapi: config._catalog,

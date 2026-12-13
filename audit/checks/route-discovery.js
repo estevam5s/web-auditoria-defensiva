@@ -260,6 +260,10 @@ async function deepRouteDiscovery(config, emit) {
   const baseline404Status = baseline404.status;
   const baseline404Length = baseline404.text?.length || 0;
   const baseline404Hash = simpleHash(baseline404.text || '');
+  // Página inicial: SPAs devolvem o mesmo index.html para qualquer rota (falso positivo clássico).
+  const homeRes = await safeFetch(baseUrl + '/', { timeout: 5000 });
+  const homeHash = homeRes.text ? simpleHash(homeRes.text) : null;
+  const contentHashCount = new Map(); // hash -> nº de rotas com corpo idêntico
 
   emit({ type: 'log', level: 'info', message: `[Route Scanner] Baseline 404: status=${baseline404Status}, length=${baseline404Length}` });
 
@@ -283,10 +287,14 @@ async function deepRouteDiscovery(config, emit) {
 
       // Determine if this is a real page vs 404
       const isReal = isRealRoute(res, baseline404Status, baseline404Length, baseline404Hash);
+      const bodyHash = res.text ? simpleHash(res.text) : null;
+      const isSpaShell = res.status >= 200 && res.status < 300 && homeHash && bodyHash === homeHash;
 
-      if (isReal) {
+      if (isReal && !isSpaShell) {
+        if (bodyHash && res.status >= 200 && res.status < 300) contentHashCount.set(bodyHash, (contentHashCount.get(bodyHash) || 0) + 1);
         const category = categorizeRoute(route);
-        const riskLevel = assessRouteRisk(route, res);
+        const protection = detectProtection(url, res);
+        const riskLevel = protection ? 'info' : assessRouteRisk(route, res);
 
         discoveredRoutes.push({
           path: route,
@@ -295,6 +303,8 @@ async function deepRouteDiscovery(config, emit) {
           contentType: res.headers?.['content-type'] || 'unknown',
           category,
           risk: riskLevel,
+          protection,
+          _hash: bodyHash,
           redirectsTo: res.url !== url ? res.url : null,
           headers: {
             server: res.headers?.['server'],
@@ -327,7 +337,16 @@ async function deepRouteDiscovery(config, emit) {
     }
   }
 
-  emit({ type: 'log', level: 'info', message: `[Route Scanner] Varredura concluída: ${discoveredRoutes.length} rotas encontradas` });
+  // Corpo idêntico em muitas rotas = página genérica (catch-all), não endpoint real exposto.
+  for (const r of discoveredRoutes) {
+    if (r._hash && (contentHashCount.get(r._hash) || 0) >= 5 && r.risk !== 'info') {
+      r.risk = 'low';
+      r.protection = 'conteúdo genérico idêntico em várias rotas (catch-all)';
+    }
+    delete r._hash;
+  }
+  const protectedRoutes = discoveredRoutes.filter(r => r.protection);
+  emit({ type: 'log', level: 'info', message: `[Route Scanner] Varredura concluída: ${discoveredRoutes.length} rotas encontradas (${protectedRoutes.length} protegidas/genéricas)` });
 
   // ─── Phase 3: Compile results ─────────────────────────────
 
@@ -341,13 +360,15 @@ async function deepRouteDiscovery(config, emit) {
       check: 'Routes — Hidden/Exposed Endpoints',
       status: criticals.length > 0 ? 'FAIL' : (highs.length > 0 ? 'WARN' : 'INFO'),
       severity: criticals.length > 0 ? 'critical' : (highs.length > 0 ? 'high' : 'medium'),
-      message: `${discoveredRoutes.length} rota(s) descoberta(s). ${criticals.length} crítica(s), ${highs.length} alta(s).`,
+      message: `${discoveredRoutes.length} rota(s) descoberta(s). ${criticals.length} crítica(s), ${highs.length} alta(s), ${protectedRoutes.length} protegida(s) ou genérica(s).`,
       details: {
         total: discoveredRoutes.length,
         byCategory: grouped,
         criticalRoutes: criticals,
         highRoutes: highs,
+        protectedRoutes: protectedRoutes.slice(0, 60),
         allRoutes: discoveredRoutes.slice(0, 60),
+        validation: 'Rotas que redirecionam para login, pedem autenticação (401/403) ou devolvem a mesma página da raiz (SPA) não contam como expostas.',
         recommendation: criticals.length > 0 
           ? 'URGENTE: Rotas críticas descobertas (admin, debug, config). Bloqueie ou proteja esses endpoints.'
           : 'Revise as rotas expostas e garanta que endpoints sensíveis estejam protegidos.'
@@ -435,6 +456,22 @@ function categorizeRoute(route) {
     if (routes.includes(route)) return category;
   }
   return 'other';
+}
+
+// Rota que exige login não é "exposta": 401/403, WWW-Authenticate ou redirect para tela de login.
+function detectProtection(requestedUrl, res) {
+  if (res.status === 401 || res.status === 403) return `exige autenticação (HTTP ${res.status})`;
+  if (res.headers?.['www-authenticate']) return 'exige autenticação (WWW-Authenticate)';
+  const finalUrl = res.url || '';
+  if (finalUrl && finalUrl !== requestedUrl) {
+    try {
+      const p = new URL(finalUrl).pathname.toLowerCase();
+      if (/(^|\/)(login|signin|sign-in|entrar|auth|sso|oauth|session|account\/login)(\/|$|\?)/.test(p)) {
+        return `redireciona para login (${p})`;
+      }
+    } catch (_) {}
+  }
+  return null;
 }
 
 function assessRouteRisk(route, res) {

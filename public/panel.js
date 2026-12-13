@@ -48,7 +48,7 @@
   }
 
   // ─── Abas ─────────────────────────────────────────────────────
-  const TABS = ['auditoria', 'visao', 'historico', 'ferramentas', 'conta', 'admin'];
+  const TABS = ['auditoria', 'visao', 'historico', 'codigo', 'ferramentas', 'conta', 'admin'];
   function showTab(name) {
     if (!TABS.includes(name) || (name === 'admin' && ME?.role !== 'admin')) name = 'auditoria';
     $$('.pn-tab').forEach((t) => { t.hidden = t.dataset.tab !== name; });
@@ -58,6 +58,7 @@
     if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
     if (name === 'visao' || name === 'historico' || name === 'ferramentas') loadStats();
     if (name === 'conta') loadAccount();
+    if (name === 'codigo') loadRepoAudits();
     if (name === 'admin') loadAdmin();
     window.scrollTo({ top: 0 });
   }
@@ -132,6 +133,7 @@
         <td class="${a.failed ? 'pn-bad' : ''}">${a.failed}</td>
         ${showUser ? `<td class="pn-dim">${esc(a.user_email || '—')}</td>` : ''}
         <td class="pn-actions">
+          <a class="pn-btn pn-btn-sm" href="/validacao/${encodeURIComponent(a.audit_id)}" target="_blank" rel="noopener">Validação</a>
           <a class="pn-btn pn-btn-sm" href="/audit/${encodeURIComponent(a.audit_id)}" target="_blank" rel="noopener">Abrir</a>
           <button class="pn-btn pn-btn-sm" data-pdf="${esc(a.audit_id)}">PDF</button>
           <button class="pn-btn pn-btn-sm pn-btn-ghost-bad" data-del="${esc(a.audit_id)}" aria-label="Excluir auditoria">Excluir</button>
@@ -298,6 +300,67 @@
     if (!f) return;
     e.preventDefault();
     try { await api('/api/admin/users/' + f.dataset.pwform, { method: 'PATCH', body: { password: f.querySelector('input').value } }); toast('Senha redefinida. Sessões do usuário encerradas.'); loadAdmin(); }
+    catch (ex) { toast(ex.message, 'err'); }
+  });
+
+  // ─── Código e dependências ───────────────────────────────────
+  const SEVN = { 4: ['Crítica', 'critical'], 3: ['Alta', 'high'], 2: ['Média', 'medium'], 1: ['Baixa', 'low'] };
+  function renderRepoResult(r) {
+    const s = r.summary;
+    const pk = s.vulnerablePackages.map((p) => {
+      const [label, cls] = SEVN[p.worst] || SEVN[1];
+      const fixes = [...new Set(p.advisories.flatMap((a) => a.fixed || []))];
+      return `<tr><td><span class="pn-sev pn-sev-${cls}">${label}</span></td>
+        <td><b>${esc(p.package)}</b>@${esc(p.version)} <span class="pn-dim">${esc(p.ecosystem)}${p.dev ? ' · dev' : ''}${p.direct ? ' · direta' : ''}</span></td>
+        <td>${p.advisories.slice(0, 4).map((a) => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.cve || a.id)}</a>`).join(', ')}${p.advisories.length > 4 ? ` +${p.advisories.length - 4}` : ''}</td>
+        <td>${fixes.length ? esc(fixes.slice(0, 3).join(', ')) : '<span class="pn-dim">sem correção publicada</span>'}</td></tr>`;
+    }).join('');
+    const sec = r.secrets.findings.map((f) => `<li><span class="pn-sev pn-sev-${esc(f.severity)}">${esc(f.type)}</span> <code>${esc(f.file)}${f.line ? ':' + f.line : ''}</code> <span class="pn-dim">${esc(f.preview)}</span></li>`).join('');
+    $('#pnRepoResult').innerHTML = `
+      <div class="pn-card pn-repo-res">
+        <h3>${esc(r.source)} ${r.commit ? `<span class="pn-dim">@${esc(r.commit)}</span>` : ''}</h3>
+        <p class="pn-dim">${s.lockfiles.length} lockfile(s), ${s.totalPackages} pacotes (${s.publicPackages} públicos consultados), ${r.files} arquivos, ${r.secrets.scanned} lidos na busca de segredos.</p>
+        ${!s.lockfiles.length ? '<p class="pn-bad">Nenhum lockfile versionado: sem ele as versões instaladas não são conhecidas e as dependências não puderam ser checadas. Gere e versione o lockfile (npm install gera o package-lock.json) ou envie-o pelo formulário ao lado.</p>' : ''}
+        ${s.errors.length ? `<p class="pn-bad">Resultado incompleto: ${esc(s.errors.join('; '))}</p>` : ''}
+        <div class="pn-kpis pn-kpis-sm">
+          <div class="pn-kpi"><span class="pn-kpi-label">Pacotes vulneráveis</span><strong class="${s.vulnerablePackages.length ? 'pn-bad' : ''}">${s.vulnerablePackages.length}</strong><small>${s.production} em produção</small></div>
+          <div class="pn-kpi"><span class="pn-kpi-label">Advisories</span><strong>${s.advisoriesCount}</strong><small>base OSV</small></div>
+          <div class="pn-kpi"><span class="pn-kpi-label">Segredos</span><strong class="${r.secrets.findings.length ? 'pn-bad' : ''}">${r.secrets.findings.length}</strong><small>formato de provedor</small></div>
+        </div>
+        ${pk ? `<table class="pn-table"><thead><tr><th>Pior</th><th>Pacote</th><th>Advisories</th><th>Corrigido em</th></tr></thead><tbody>${pk}</tbody></table>
+          <p class="pn-dim">Versão afetada não é vulnerabilidade confirmada: confira se o código chama a parte afetada (resumo de cada advisory). Dependências de dev não chegam a produção.</p>` : '<p>Nenhuma advisory conhecida para as versões travadas.</p>'}
+        ${sec ? `<h3>Segredos no código</h3><ul class="pn-list">${sec}</ul><p class="pn-bad">Rotacione cada credencial encontrada: apagar do repositório não basta, ela continua no histórico.</p>` : ''}
+      </div>`;
+  }
+  async function loadRepoAudits() {
+    try {
+      const { audits } = await api('/api/repo-audits');
+      $('#pnRepoBody').innerHTML = audits.map((a) => `<tr><td class="pn-nowrap">${fmtDate(a.created_at)}</td><td class="pn-url">${esc(a.source)}</td>
+        <td class="${a.packages ? 'pn-bad' : ''}">${a.packages}</td><td>${a.advisories}</td><td class="${a.secrets ? 'pn-bad' : ''}">${a.secrets}</td>
+        <td><button class="pn-btn pn-btn-sm" data-repo="${esc(a.id)}">Ver</button></td></tr>`).join('') || '<tr><td colspan="6" class="pn-empty">Nenhuma análise ainda.</td></tr>';
+    } catch (e) { toast(e.message, 'err'); }
+  }
+  async function runRepo(body, btn) {
+    btn.disabled = true; const old = btn.textContent; btn.textContent = 'Analisando, pode levar 1 a 2 min';
+    $('#pnRepoResult').innerHTML = '';
+    try { renderRepoResult(await api('/api/repo-audit', { method: 'POST', body })); loadRepoAudits(); }
+    catch (e) { toast(e.message, 'err'); }
+    finally { btn.disabled = false; btn.textContent = old; }
+  }
+  document.addEventListener('submit', async (e) => {
+    if (e.target.id === 'pnRepoForm') { e.preventDefault(); const token = e.target.token.value.trim(); e.target.token.value = ''; runRepo({ repoUrl: e.target.repoUrl.value.trim(), token: token || undefined }, e.target.querySelector('button')); }
+    if (e.target.id === 'pnLockForm') {
+      e.preventDefault();
+      const f = e.target.lockfile.files[0];
+      if (!f) return;
+      if (f.size > 15 * 1024 * 1024) return toast('Arquivo maior que 15 MB.', 'err');
+      runRepo({ lockfile: { name: f.name, content: await f.text() } }, e.target.querySelector('button'));
+    }
+  });
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-repo]');
+    if (!b) return;
+    try { const r = await api('/api/repo-audit/' + encodeURIComponent(b.dataset.repo)); renderRepoResult(r); $('#pnRepoResult').scrollIntoView({ behavior: 'smooth' }); }
     catch (ex) { toast(ex.message, 'err'); }
   });
 

@@ -1,0 +1,48 @@
+:root { --bg:#0a0a0f; --card:#101018; --line:#1c1c2b; --txt:#e3e3ec; --mut:#8a8aa6; --acc:#00ff41; --red:#ff4d6d; --amber:#fbbf24; --mono:'JetBrains Mono',ui-monospace,monospace; --sans:'Inter',-apple-system,sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--txt); font: 15px/1.6 var(--sans); }
+a { color: var(--acc); }
+.vr-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: rgba(10,10,15,.95); z-index: 5; }
+.vr-brand { font: 600 14px var(--mono); letter-spacing: .08em; color: var(--txt); text-decoration: none; }
+.vr-brand b { color: var(--acc); }
+.vr-actions { display: flex; gap: 8px; }
+.vr-btn { padding: 8px 14px; border-radius: 7px; border: 1px solid var(--line); background: #15151f; color: var(--txt); font: 600 12px var(--sans); text-decoration: none; cursor: pointer; }
+.vr-btn-primary { background: var(--acc); border-color: var(--acc); color: #04140a; }
+.vr-main { max-width: 980px; margin: 0 auto; padding: 32px 22px 80px; }
+h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -.01em; }
+.vr-target { font: 600 15px var(--mono); color: var(--acc); margin: 0 0 8px; word-break: break-all; }
+.vr-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--mut); font-size: 13px; margin-bottom: 22px; }
+.vr-posture { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--acc); border-radius: 10px; margin-bottom: 22px; }
+.vr-label { display: block; font: 600 11px var(--mono); color: var(--mut); text-transform: uppercase; letter-spacing: .08em; }
+.vr-posture strong { font-size: 18px; }
+.vr-kpis { display: flex; flex-wrap: wrap; gap: 22px; }
+.vr-kpis div { display: flex; flex-direction: column; }
+.vr-kpis b { font: 700 24px var(--mono); }
+.vr-kpis span { color: var(--mut); font-size: 12px; }
+.c-bad { color: var(--red); } .c-warn { color: var(--amber); } .c-ok { color: var(--acc); }
+.vr-sec { margin: 0 0 26px; }
+.vr-sec h2 { font-size: 18px; margin: 0 0 6px; display: flex; align-items: center; gap: 10px; }
+.vr-count { font: 600 12px var(--mono); padding: 1px 8px; border-radius: 5px; background: #17172a; color: var(--mut); }
+.vr-note, .vr-dim { color: var(--mut); font-size: 13px; }
+.vr-method p { margin: 0 0 8px; font-size: 14px; }
+.vr-finding { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 10px 0; }
+.vr-finding header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.vr-finding h3 { margin: 0; font-size: 15px; }
+.vr-n { font: 700 12px var(--mono); color: var(--mut); }
+.vr-finding dl { display: grid; grid-template-columns: 190px 1fr; gap: 6px 14px; margin: 0; font-size: 14px; }
+.vr-finding dt { color: var(--mut); font-size: 12px; font-family: var(--mono); padding-top: 2px; }
+.vr-finding dd { margin: 0; }
+.sev { display: inline-block; padding: 1px 8px; border-radius: 4px; font: 700 11px var(--mono); border: 1px solid currentColor; }
+.sev-critical { color: #ef4444; } .sev-high { color: #f97316; } .sev-medium { color: #eab308; } .sev-low { color: #a3e635; } .sev-info { color: var(--mut); }
+.vr-group { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 10px 0; }
+.vr-check { margin: 0 0 8px; font-size: 14px; }
+.vr-group ul, .vr-list { margin: 0; padding-left: 18px; font-size: 14px; }
+.vr-group li, .vr-list li { margin: 6px 0; }
+.vr-empty { color: var(--mut); font-size: 14px; }
+.vr-loading { color: var(--mut); }
+@media (max-width: 640px) { .vr-finding dl { grid-template-columns: 1fr; } .vr-top { padding: 12px 14px; } }
+@media print {
+  body { background: #fff; color: #111; } .vr-top { display: none; } a { color: #0a5; }
+  .vr-posture, .vr-finding, .vr-group { background: #fff; border-color: #ccc; break-inside: avoid; }
+  .vr-dim, .vr-note, .vr-meta, .vr-kpis span, .vr-label, .vr-finding dt { color: #555; }
+}

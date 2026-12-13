@@ -30,11 +30,11 @@ const SECRET_PATTERNS = [
   { name: 'Password Hardcoded', pattern: /(?:password|passwd|pwd|senha)\s*[=:]\s*["']([^"']{4,})["']/gi, severity: 'high' },
   { name: 'Bearer Token', pattern: /Bearer\s+[A-Za-z0-9_\-\.]{20,}/g, severity: 'high' },
   { name: 'Basic Auth', pattern: /Basic\s+[A-Za-z0-9+\/=]{10,}/g, severity: 'high' },
-  { name: 'Hardcoded IP', pattern: /(?:https?:\/\/)?(?:\d{1,3}\.){3}\d{1,3}(?::\d{1,5})?/g, severity: 'medium' },
+  { name: 'Hardcoded IP', pattern: /(?<![\w.\-])(?:https?:\/\/)?(?:\d{1,3}\.){3}\d{1,3}(?::\d{1,5})?(?![\w.])/g, severity: 'medium' },
   { name: 'Email Address', pattern: /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, severity: 'low' },
-  { name: 'Phone Number', pattern: /(?:\+\d{1,3}[-.\s]?)?\(?\d{2,4}\)?[-.\s]?\d{3,5}[-.\s]?\d{4}/g, severity: 'low' },
-  { name: 'Credit Card Number', pattern: /(?:\d{4}[-\s]?){3}\d{4}/g, severity: 'critical' },
-  { name: 'Social Security / CPF', pattern: /\d{3}[\s.-]\d{3}[\s.-]\d{3}[\s.-]\d{2}/g, severity: 'critical' },
+  { name: 'Phone Number', pattern: /(?:\+55\s?)?\(\d{2}\)\s?9?\d{4}-\d{4}|\+55\s?\d{2}\s?9?\d{4}-?\d{4}/g, severity: 'low' },
+  { name: 'Credit Card Number', pattern: /(?<![\d.])(?:4\d{3}|5[1-5]\d{2}|3[47]\d{2}|6011)(?:[-\s]?\d{4}){3}(?![\d.])/g, severity: 'critical' },
+  { name: 'Social Security / CPF', pattern: /(?<![\d.])\d{3}\.\d{3}\.\d{3}-\d{2}(?![\d])/g, severity: 'critical' },
   { name: 'Encryption Key Hex', pattern: /(?:encryption[_-]?key|aes[_-]?key|secret[_-]?key)\s*[=:]\s*["']([a-fA-F0-9]{32,})["']/gi, severity: 'critical' },
 ];
 
@@ -206,6 +206,19 @@ async function deepSourceCodeAnalysis(config, emit) {
   // ─── Phase 3: Compile results ─────────────────────────────
   
   // Secrets found
+  // Contatos/IPs públicos não são segredo: saem da lista de segredos e viram um achado informativo.
+  const contactFindings = allFindings.secrets.filter(s => CONTACT_TYPES.has(s.type));
+  allFindings.secrets = allFindings.secrets.filter(s => !CONTACT_TYPES.has(s.type));
+  if (contactFindings.length > 0) {
+    results.push({
+      check: 'Source Code — Contatos e IPs no código',
+      status: 'INFO',
+      severity: 'low',
+      message: `${contactFindings.length} e-mail(s), telefone(s) ou IP(s) únicos no código público. Normal em páginas de contato; revise se algum for interno.`,
+      details: { summary: groupFindings(contactFindings), findings: contactFindings.slice(0, 30).map(s => ({ type: s.type, source: s.source, preview: s.preview })) }
+    });
+  }
+
   if (allFindings.secrets.length > 0) {
     const criticals = allFindings.secrets.filter(s => s.severity === 'critical');
     const grouped = groupFindings(allFindings.secrets);
@@ -214,9 +227,10 @@ async function deepSourceCodeAnalysis(config, emit) {
       check: 'Source Code — Secrets Detected',
       status: 'FAIL',
       severity: criticals.length > 0 ? 'critical' : 'high',
-      message: `${allFindings.secrets.length} secret(s)/dado(s) sensível(is) encontrado(s) no código fonte! ${criticals.length} crítico(s).`,
+      message: `${allFindings.secrets.length} segredo(s)/dado(s) sensível(is) únicos no código-fonte público. ${criticals.length} crítico(s).`,
       details: {
         totalSecrets: allFindings.secrets.length,
+        validation: 'Valores deduplicados; CPF e cartão validados por dígito verificador/Luhn; placeholders de senha e contatos públicos descartados.',
         summary: grouped,
         findings: allFindings.secrets.slice(0, 50).map(s => ({
           type: s.type,
@@ -319,6 +333,11 @@ function analyzeContent(text, sourceUrl, fileType, findings) {
       
       // Skip false positives
       if (isLikelyFalsePositive(match[0], pattern.name)) continue;
+      // Mesmo valor repetido (bundle minificado, chunks duplicados) conta uma vez só
+      findings._seen = findings._seen || new Set();
+      const key = pattern.name + '|' + match[0];
+      if (findings._seen.has(key)) continue;
+      findings._seen.add(key);
 
       const lineNum = isMinified ? 1 : getLineNumber(text, match.index);
       const context = getContext(text, match.index, 60);
@@ -418,7 +437,34 @@ function guessFileType(url, contentType) {
   return 'Other';
 }
 
+// Tipos que são dado de contato/infra visível ao público: relatados à parte, nunca como "segredo".
+const CONTACT_TYPES = new Set(['Email Address', 'Phone Number', 'Hardcoded IP']);
+const PLACEHOLDER_RE = /^(?:\*+|•+|x+|\.+|your|sua|seu|senha|password|passwd|pwd|changeme|example|exemplo|placeholder|digite|enter|insira|required|obrigat|minimo|mínimo|confirm|nova|current|atual|new)/i;
+
+function cpfValid(raw) {
+  const d = raw.replace(/\D/g, '');
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  const calc = (n) => { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+  return calc(9) === +d[9] && calc(10) === +d[10];
+}
+
 function isLikelyFalsePositive(match, type) {
+  if (type === 'Social Security / CPF') return !cpfValid(match);
+  if (type === 'Hardcoded IP') {
+    const ip = match.replace(/^https?:\/\//, '').split(':')[0];
+    if (ip.split('.').some((o) => +o > 255)) return true;
+  }
+  if (type === 'Password Hardcoded') {
+    const v = (match.match(/[=:]\s*["']([^"']*)["']/) || [])[1] || '';
+    if (v.length < 6 || /\s/.test(v) || PLACEHOLDER_RE.test(v) || /^[a-z_]+$/i.test(v) && v.length < 10) return true;
+  }
+  if (type === 'Basic Auth') {
+    try { const dec = Buffer.from(match.split(/\s+/)[1], 'base64').toString('utf8'); if (!/^[\x20-\x7e]+:[\x20-\x7e]+$/.test(dec)) return true; } catch { return true; }
+  }
+  if (type === 'Bearer Token') {
+    const tok = match.split(/\s+/)[1] || '';
+    if (!/\d/.test(tok) || /^(?:token|access|undefined|null|your)/i.test(tok)) return true;
+  }
   // Filter out common false positives
   if (type === 'Email Address') {
     const fakeDomains = ['example.com', 'test.com', 'localhost', 'placeholder.com', 'email.com', 'your-'];

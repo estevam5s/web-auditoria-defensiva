@@ -161,3 +161,10 @@ select.pn-input { max-width: 480px; }
   .pn-user-btn { padding: 3px; }
   .pn-search, select.pn-input { max-width: none; }
 }
+
+/* Código e dependências */
+.pn-osv-note { margin: 4px 0 14px; }
+.pn-repo-res { margin-bottom: 16px; }
+.pn-kpis-sm { margin: 12px 0; }
+.pn-sev { display: inline-block; padding: 1px 7px; border-radius: 4px; font: 700 11px 'JetBrains Mono', monospace; border: 1px solid currentColor; white-space: nowrap; }
+.pn-sev-critical { color: #ef4444; } .pn-sev-high { color: #f97316; } .pn-sev-medium { color: #eab308; } .pn-sev-low { color: #a3e635; }
