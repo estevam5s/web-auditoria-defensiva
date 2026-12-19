@@ -8,7 +8,7 @@
 
 O **Supabase Guard** é um **console de auditoria defensiva e scanner de segurança**: recebe um alvo, faz a **varredura** (headers, TLS, exposições, coleta de páginas via Puppeteer), avalia contra **padrões ISO** e gera **relatórios em PDF/HTML** com evidências — além de um **terminal com IA** para investigar cada auditoria. Backend em Node/Express.
 
-🔗 **Produção:** [web-auditoria-defensiva.vercel.app](https://web-auditoria-defensiva.vercel.app)
+🔗 **Produção:** [seguranca.estevamsouza.com.br](https://seguranca.estevamsouza.com.br)
 
 <br/>
 
@@ -107,5 +107,5 @@ Projeto proprietário. Todos os direitos reservados ao autor.
 ---
 
 <div align="center">
-Feito com ❤ · <a href="https://web-auditoria-defensiva.vercel.app">web-auditoria-defensiva.vercel.app</a>
+Feito com ❤ · <a href="https://seguranca.estevamsouza.com.br">seguranca.estevamsouza.com.br</a>
 </div>
