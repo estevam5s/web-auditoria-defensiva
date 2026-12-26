@@ -1,0 +1,52 @@
+/* Login no mesmo desenho do site público (site/). Fontes servidas daqui. */
+@font-face { font-family: Urbanist; src: url(/vendor/fontes/urbanist.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url(/vendor/fontes/dm-sans.woff2) format("woff2"); font-weight: 100 1000; font-display: swap; }
+:root {
+  --lg-bg: #12132c; --lg-card: #191b36; --lg-line: #34375c; --lg-txt: #fff; --lg-mut: #a9abc0;
+  --lg-acc: #4a81d3; --lg-acc-ink: #fff; --lg-red: #ff8a97; --lg-grad: linear-gradient(45deg, #4a81d3, #514a9d);
+  --lg-tit: Urbanist, sans-serif; --lg-sans: "DM Sans", -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+.lg-body { margin: 0; background: var(--lg-bg); color: var(--lg-mut); font: 16px/1.6 var(--lg-sans); -webkit-font-smoothing: antialiased; }
+.lg-shell { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(420px, 1fr); }
+.lg-side { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 44px clamp(32px, 5vw, 76px); background: linear-gradient(0deg, rgba(18,19,44,.9), rgba(18,19,44,.5)), #10204a url(/site/cadeado.webp) 68% center / cover; border-right: 4px solid var(--lg-acc); }
+.lg-brand { display: inline-flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; font: 700 23px/1 var(--lg-tit); letter-spacing: -.02em; }
+.lg-side-body { max-width: 600px; }
+.lg-kicker { font-weight: 600; font-size: 14px; letter-spacing: .32em; text-transform: uppercase; color: #a9c8f7; margin: 0 0 18px; }
+.lg-side h1 { font: 600 clamp(36px, 3.9vw, 58px)/1.04 var(--lg-tit); letter-spacing: -.035em; color: #fff; margin: 0; text-wrap: balance; }
+.lg-lead { font-size: 18px; margin: 22px 0 28px; color: #d3d6ea; max-width: 480px; }
+.lg-facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 11px; color: #fff; font-weight: 500; }
+.lg-facts li { display: flex; gap: 14px; align-items: center; }
+.lg-facts li::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: #c6f432; flex: none; }
+.lg-foot { margin: 0; font-size: 14.5px; }
+.lg-panel { display: grid; place-items: center; padding: 48px 28px; }
+.lg-form { width: 100%; max-width: 420px; }
+.lg-form h2 { font: 600 44px/1.1 var(--lg-tit); letter-spacing: -.035em; color: #fff; margin: 0 0 8px; }
+.lg-sub { margin: 0 0 30px; }
+.lg-field { display: block; margin-bottom: 18px; }
+.lg-field > span:first-child { display: block; color: #dfe2f2; font-weight: 500; margin-bottom: 7px; }
+.lg-field input { width: 100%; padding: 14px 16px; border-radius: 8px; background: var(--lg-card); border: 1px solid var(--lg-line); color: #fff; font: 16px var(--lg-sans); outline: none; transition: border-color .15s, box-shadow .15s; }
+.lg-field input:focus { border-color: #8fb8f5; box-shadow: 0 0 0 3px rgba(74,129,211,.32); }
+.lg-field input:-webkit-autofill { -webkit-text-fill-color: #fff; box-shadow: 0 0 0 40px var(--lg-card) inset; }
+.lg-pw { position: relative; display: block; }
+.lg-pw input { padding-right: 54px; }
+.lg-pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; display: grid; place-items: center; background: none; border: 0; color: var(--lg-mut); cursor: pointer; border-radius: 6px; }
+.lg-pw button:hover { color: #fff; }
+.lg-error { min-height: 24px; margin: 0 0 12px; color: var(--lg-red); font-size: 15px; }
+.lg-submit { width: 100%; height: 52px; border-radius: 8px; cursor: pointer; background: var(--lg-acc); color: #fff; border: 0; font: 600 16px var(--lg-sans); transition: background .3s; }
+.lg-submit:hover { background: #514a9d; }
+.lg-submit:disabled { opacity: .6; cursor: progress; }
+.lg-note { font-size: 15px; margin: 24px 0 8px; }
+.lg-back { color: #8fb8f5; font-weight: 600; text-decoration: none; }
+.lg-back:hover { text-decoration: underline; }
+.lg-body :focus-visible { outline: 2px solid #9cc4ff; outline-offset: 2px; }
+@media (max-width: 900px) {
+  .lg-shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .lg-side { padding: 26px 22px; border-right: 0; border-bottom: 4px solid var(--lg-acc); }
+  .lg-side-body, .lg-foot { display: none; }
+  .lg-panel { padding: 38px 22px 48px; align-items: start; }
+}
+
+/* camadas de segurança na entrada */
+.lg-body .cam { --cam-fundo: var(--lg-card); --cam-texto: var(--lg-txt); --cam-suave: var(--lg-mut); --cam-linha: var(--lg-line); --cam-cor: var(--lg-acc); --cam-cor-texto: var(--lg-acc-ink); --cam-campo: var(--lg-bg); --cam-bom: var(--lg-acc); --cam-ruim: var(--lg-red); --cam-raio: 9px; }
+.lg-sem-senha.cam { margin-top: 20px; border-top: 1px solid var(--lg-line); padding-top: 18px; }

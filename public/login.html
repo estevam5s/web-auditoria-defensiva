@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar | Supabase Guard</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#12132c">
+  <link rel="stylesheet" href="/login.css">
+  <link rel="stylesheet" href="/camadas.css">
+</head>
+<body class="lg-body">
+  <main class="lg-shell">
+    <section class="lg-side" aria-hidden="false">
+      <a class="lg-brand" href="/">
+        <img src="/logo-simbolo.svg" alt="" width="40" height="40">
+        <span>Supabase Guard</span>
+      </a>
+       <div class="lg-side-body">
+        <p class="lg-kicker">Acesso ao painel</p>
+        <h1>O mapa das falhas fica atrás de mais de uma porta</h1>
+        <p class="lg-lead">Auditorias, evidências e correções dos sistemas que você está autorizado a testar.</p>
+        <ul class="lg-facts">
+          <li>Chave física, biometria ou aplicativo autenticador</li>
+          <li>Bloqueio de 15 minutos depois de cinco senhas erradas</li>
+          <li>Sessão encerrada depois de duas horas sem uso</li>
+        </ul>
+      </div>
+      <p class="lg-foot">Acesso somente para contas autorizadas. Tentativas são registradas.</p>
+    </section>
+
+    <section class="lg-panel">
+      <form class="lg-form" id="loginForm" novalidate>
+        <h2>Entrar</h2>
+        <p class="lg-sub">Use o e-mail e a senha cadastrados pelo administrador.</p>
+
+        <label class="lg-field">
+          <span>E-mail</span>
+          <input type="email" id="email" name="email" autocomplete="username" inputmode="email" required autofocus>
+        </label>
+        <label class="lg-field">
+          <span>Senha</span>
+          <span class="lg-pw">
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+            <button type="button" id="togglePw" aria-label="Mostrar senha" title="Mostrar senha">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </span>
+        </label>
+
+        <p class="lg-error" id="loginError" role="alert"></p>
+
+        <button class="lg-submit" type="submit" id="submitBtn">
+          <span id="submitLabel">Entrar no painel</span>
+        </button>
+
+        <div class="lg-sem-senha" id="semSenha"></div>
+
+        <p class="lg-note">Sem cadastro público. Precisa de acesso? Fale com o administrador.</p>
+        <a class="lg-back" href="/">Voltar ao site</a>
+      </form>
+    </section>
+  </main>
+
+  <script src="/camadas.js"></script>
+  <script src="/login.js"></script>
+</body>
+</html>

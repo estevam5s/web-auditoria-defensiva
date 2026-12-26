@@ -1,0 +1,78 @@
+/* Camadas de segurança. As cores vêm de quem usa, por variáveis --cam-*. */
+.cam { --f: var(--cam-fundo, #fff); --t: var(--cam-texto, #18181b); --s: var(--cam-suave, #5f6068); --l: var(--cam-linha, #e4e4e7); --c: var(--cam-cor, #18181b); --ct: var(--cam-cor-texto, #fff); --i: var(--cam-campo, #fff); --r: var(--cam-raio, 10px); --bom: var(--cam-bom, #18794e); --mau: var(--cam-ruim, #b42318); color: var(--t); font-size: 14px; line-height: 1.5; text-align: left; }
+.cam *, .cam *::before { box-sizing: border-box; }
+.cam h2, .cam h3, .cam p, .cam ul, .cam ol { margin: 0; padding: 0; }
+.cam ul { list-style: none; }
+.cam h3 { font-size: 15.5px; font-weight: 600; color: var(--t); letter-spacing: -.005em; }
+.cam .cam-tit { font-size: 22px; font-weight: 600; letter-spacing: -.015em; color: var(--t); }
+.cam small { display: block; font-size: 12.5px; color: var(--s); font-weight: 400; }
+.cam b { font-weight: 600; }
+.cam .cam-sub { color: var(--s); font-size: 13.5px; }
+.cam .cam-i { width: 18px; height: 18px; flex: none; }
+.cam .cam-cartao { background: var(--f); border: 1px solid var(--l); border-radius: var(--r); padding: 20px; min-width: 0; display: flex; flex-direction: column; }
+.cam .cam-cartao > header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 8px; }
+.cam .cam-corpo { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.cam .cam-pe { margin-top: auto; }
+.cam .cam-pe > small { margin-top: 8px; }
+.cam .cam-topo { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 16px; }
+.cam .cam-topo + .cam-topo { margin-top: 0; }
+.cam .cam-topo > .cam-i { width: 28px; height: 28px; }
+.cam .cam-topo > .cam-campo { width: auto; }
+.cam .cam-n { flex: 1 1 190px; min-width: 0; overflow-wrap: anywhere; }
+.cam .cam-grande { font-size: 16px; font-weight: 600; }
+.cam .cam-barras { display: flex; gap: 6px; width: 176px; max-width: 100%; }
+.cam .cam-barras i { flex: 1; height: 6px; border-radius: 3px; background: var(--l); }
+.cam .cam-barras i.on { background: var(--bom); }
+.cam .cam-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(300px, 40%)), 1fr)); gap: 16px; margin-bottom: 16px; }
+.cam .cam-selo { font-size: 12px; font-weight: 500; padding: 1px 8px; border-radius: 6px; border: 1px solid var(--l); color: var(--s); }
+.cam .cam-selo.on { color: var(--bom); border-color: currentColor; }
+.cam li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 0; border-top: 1px solid var(--l); }
+.cam ul > li:first-child { border-top: 0; padding-top: 0; }
+.cam li .cam-n > b { display: block; }
+.cam .cam-linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cam .cam-iguais > * { flex: 1 1 130px; }
+.cam .cam-b { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 14px; border: 1px solid var(--l); border-radius: calc(var(--r) - 3px); background: transparent; color: var(--t); font: inherit; font-size: 14px; font-weight: 500; line-height: 1.3; cursor: pointer; transition: border-color .15s, opacity .15s; }
+.cam .cam-b:hover { border-color: var(--s); }
+.cam .cam-b1 { background: var(--c); border-color: var(--c); color: var(--ct); }
+.cam .cam-b1:hover { border-color: var(--c); opacity: .9; }
+.cam .cam-p { min-height: 34px; padding: 5px 11px; font-size: 13px; }
+.cam .cam-ruim { color: var(--mau); border-color: currentColor; }
+.cam .cam-cheio { width: 100%; }
+.cam .cam-b:disabled { opacity: .5; cursor: default; }
+.cam [aria-busy="true"] .cam-b { opacity: .55; pointer-events: none; }
+.cam :is(.cam-b, .cam-campo, input, .cam-x, .cam-volta):focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.cam .cam-rot { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--t); }
+.cam .cam-campo { width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid var(--l); border-radius: calc(var(--r) - 3px); background: var(--i); color: var(--t); font: inherit; font-size: 16px; }
+.cam .cam-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .1em; }
+.cam .cam-formas { display: flex; flex-direction: column; gap: 16px; margin-top: 18px; }
+.cam .cam-dica { display: flex; gap: 12px; align-items: flex-start; color: var(--s); }
+.cam .cam-outras { border-top: 1px solid var(--l); padding-top: 16px; }
+.cam .cam-outras > p { color: var(--s); font-size: 13px; margin-bottom: 8px; }
+.cam .cam-erro, .cam .cam-certo { padding: 10px 12px; border: 1px solid currentColor; border-radius: calc(var(--r) - 3px); font-size: 13.5px; color: var(--mau); }
+.cam .cam-certo { color: var(--bom); }
+.cam [aria-live] > * { margin-bottom: 16px; }
+.cam .cam-iguais + [aria-live] > * { margin: 12px 0 0; }
+.cam > .cam-iguais { margin-top: 10px; }
+.cam .cam-marca { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 14px; }
+.cam .cam-marca input { width: 17px; height: 17px; margin: 2px 0 0; flex: none; accent-color: var(--c); }
+.cam .cam-sep { border-top: 1px solid var(--l); padding-top: 14px; }
+.cam .cam-qr { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 14px; }
+.cam .cam-qr img { background: #fff; border-radius: 6px; }
+.cam .cam-qr > div { flex: 1 1 170px; min-width: 0; }
+.cam .cam-chave { margin-top: 8px !important; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; overflow-wrap: anywhere; }
+.cam form > .cam-linha { margin-top: 12px; }
+.cam form.cam-linha { margin: 0; }
+.cam form.cam-linha > .cam-campo { flex: 1 1 150px; width: auto; min-height: 34px; }
+.cam .cam-volta { margin-top: 18px; padding: 4px 0; border: 0; background: none; color: var(--s); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+dialog.cam-janela { margin: auto; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 24px; border: 1px solid var(--l); border-radius: calc(var(--r) + 4px); background: var(--f); color: var(--t); }
+dialog.cam-janela::backdrop { background: rgb(0 0 0 / .55); }
+.cam-janela > header { display: flex; justify-content: space-between; gap: 16px; }
+.cam-janela > header .cam-sub { margin-top: 4px; }
+.cam-janela h2 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; color: var(--t); }
+.cam-janela .cam-x { border: 0; background: none; color: var(--s); padding: 4px; height: 30px; border-radius: 6px; cursor: pointer; }
+.cam .cam-codigos { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin: 16px 0; padding: 16px; border: 1px solid var(--l); border-radius: var(--r); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.cam .cam-codigos li { display: block; padding: 0; border: 0; }
+.cam-janela .cam-marca { margin: 20px 0 16px; align-items: center; }
+.cam-janela .cam-marca input { margin: 0; }
+@media print { body:has(.cam-imprimir) > *:not(.cam-imprimir) { display: none !important; } .cam-imprimir .cam-nao { display: none !important; } dialog.cam-imprimir { border: 0; position: static; } }
+@media (prefers-reduced-motion: reduce) { .cam .cam-b { transition: none; } }

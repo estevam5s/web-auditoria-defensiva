@@ -1,0 +1,28 @@
+package-lock.json
+node_modules
+.env
+.vercel
+
+.DS_Store
+.sec-scan/
+._*
+contabo.md
+supabase.txt
+G0DM0D3/
+Captura*
+/.md
+.env.*
+!.env.example
+
+# site público
+site/node_modules
+site/.next
+site/out
+site/next-env.d.ts
+site/*.tsbuildinfo
+site-out
+!site/package-lock.json
+
+# segredos
+!.env.exemple
+secrets.toml
