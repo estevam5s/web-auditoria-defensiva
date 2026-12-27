@@ -26,3 +26,7 @@ site-out
 # segredos
 !.env.exemple
 secrets.toml
+
+# acessos e normas compradas ficam só no HD
+supabase.txt
+isos/
