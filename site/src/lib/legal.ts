@@ -2,8 +2,8 @@ export type Secao = { h: string; p?: string[]; l?: string[] };
 export type DocLegal = { slug: string; titulo: string; resumo: string; secoes: Secao[] };
 
 /** Mudou o texto? Atualize as duas datas. */
-export const LEGAL_DATA = '25 de dezembro de 2026';
-export const LEGAL_ISO = '2026-12-25';
+export const LEGAL_DATA = '26 de dezembro de 2026';
+export const LEGAL_ISO = '2026-12-26';
 /** Endereço medido pelo Portal de Sistemas para o quadro do SLA. */
 export const LEGAL_URL = 'https://seguranca.estevamsouza.com.br';
 
@@ -54,6 +54,12 @@ export const LEGAL: DocLegal[] = [
         p: [
           "Se estes termos mudarem, a data no topo da página muda junto.",
           "Vale a lei brasileira. O foro é o da comarca de Florianópolis, Santa Catarina, sem tirar do consumidor o direito de usar o foro da própria cidade."
+        ]
+      },
+      {
+        h: "7. Cobrança, renovação e reembolso",
+        p: [
+          "Não há cobrança, renovação automática nem taxa escondida. Se um dia houver plano pago, o preço total aparece antes da compra, a renovação é avisada, dá para cancelar pelo próprio sistema e quem comprar pode desistir em 7 dias e receber tudo de volta (Código de Defesa do Consumidor, art. 49)."
         ]
       }
     ]
@@ -122,6 +128,30 @@ export const LEGAL: DocLegal[] = [
         h: "8. Seus direitos",
         p: [
           "Você pode pedir confirmação, acesso, correção, cópia ou eliminação dos seus dados, e se opor ao tratamento, pelo [formulário de contato](https://www.estevamsouza.com.br/contact). A resposta sai em até 15 dias. Se não ficar satisfeito, procure a [ANPD](https://www.gov.br/anpd)."
+        ]
+      },
+      {
+        h: "9. Crianças e adolescentes",
+        p: [
+          "O sistema é para adultos com acesso dado pela administração. Não pedimos nem guardamos dados de crianças e adolescentes de propósito. Se achar algum, avise pelo [formulário de contato](https://www.estevamsouza.com.br/contact) e ele é apagado."
+        ]
+      },
+      {
+        h: "10. Treino de inteligência artificial",
+        p: [
+          "Não treinamos inteligência artificial com os seus dados. O que você escreve em um recurso de IA vai ao fornecedor citado nesta página só para gerar a resposta."
+        ]
+      },
+      {
+        h: "11. Mensagens de divulgação",
+        p: [
+          "Não enviamos propaganda. Só avisos do próprio serviço, quando necessários."
+        ]
+      },
+      {
+        h: "12. Mudanças nesta política",
+        p: [
+          "Se o texto mudar, a data no topo muda junto. Mudança que amplie o uso dos dados só vale depois de avisada."
         ]
       }
     ]
@@ -297,6 +327,41 @@ export const LEGAL: DocLegal[] = [
         p: [
           "Os dados são devolvidos ou apagados em até 30 dias depois do pedido, salvo o que a lei mandar guardar."
         ]
+      },
+      {
+        h: "7. Instruções do controlador",
+        p: [
+          "O operador segue as instruções escritas do controlador, dadas pelo sistema ou pelo [formulário de contato](https://www.estevamsouza.com.br/contact). Se uma instrução contrariar a lei, o operador avisa antes de fazer.",
+          "Quando uma pessoa pede algo direto ao operador, o pedido é repassado ao controlador, que decide."
+        ]
+      },
+      {
+        h: "8. Medidas técnicas",
+        l: [
+          "Todo acesso por HTTPS.",
+          "Senhas guardadas só como resumo, nunca em texto.",
+          "Telas e rotas internas fechadas para quem não entrou, conferidas no servidor.",
+          "Limite de tentativas de acesso.",
+          "Falhas conhecidas das bibliotecas conferidas e corrigidas nas atualizações do sistema."
+        ]
+      },
+      {
+        h: "9. Auditoria",
+        p: [
+          "Uma vez por ano, ou depois de um incidente, o controlador pode pedir as evidências destas medidas. O pedido é feito com 30 dias de antecedência e não dá acesso a dados de outras pessoas."
+        ]
+      },
+      {
+        h: "10. Troca de fornecedor",
+        p: [
+          "Os fornecedores que tratam dados seguem o contrato de tratamento de dados de cada um. Se o controlador não concordar com um fornecedor novo, pode encerrar o uso sem custo e levar os dados."
+        ]
+      },
+      {
+        h: "11. Uso proibido",
+        p: [
+          "O operador não vende os dados, não usa para propaganda e não treina inteligência artificial com eles."
+        ]
       }
     ]
   },
@@ -335,6 +400,36 @@ export const LEGAL: DocLegal[] = [
         h: "5. Como pedir",
         p: [
           "Pelo [formulário de contato](https://www.estevamsouza.com.br/contact), com resposta em até 15 dias."
+        ]
+      },
+      {
+        h: "6. Por que guardamos",
+        l: [
+          "Para prestar o serviço pedido (LGPD, art. 7º, V).",
+          "Para cumprir a lei (art. 7º, II).",
+          "Para proteger as contas e se defender em um processo (art. 7º, VI e IX).",
+          "Com o seu consentimento, quando ele for pedido (art. 7º, I). Dá para retirar a qualquer momento."
+        ]
+      },
+      {
+        h: "7. Registros de acesso",
+        p: [
+          "Quando a lei exige guardar registros de acesso (Marco Civil da Internet, art. 15), eles ficam 6 meses, em sigilo, e só saem com ordem judicial."
+        ]
+      },
+      {
+        h: "8. Como descartamos",
+        l: [
+          "Registro: apagado do banco de dados.",
+          "Arquivo: apagado do armazenamento.",
+          "Cópia de segurança: substituída pela mais nova, no ciclo dela.",
+          "Senha e chave de acesso: canceladas quando a conta termina."
+        ]
+      },
+      {
+        h: "9. Quando o descarte para",
+        p: [
+          "Uma ordem judicial, uma investigação de incidente ou uma disputa em andamento suspende o descarte só dos dados envolvidos, até o caso terminar."
         ]
       }
     ]

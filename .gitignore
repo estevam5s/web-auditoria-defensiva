@@ -30,3 +30,4 @@ secrets.toml
 # acessos e normas compradas ficam só no HD
 supabase.txt
 isos/
+!/package-lock.json

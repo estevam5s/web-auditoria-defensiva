@@ -8,6 +8,7 @@
 
 // Load environment variables FIRST
 require('dotenv').config();
+const { alvoValido } = require('./lib/rede'); // trava de rede: vem antes de tudo que abre conexão
 
 const express = require('express');
 const cors = require('cors');
@@ -26,7 +27,6 @@ const { createBruteforceTest, BUILTIN_WORDLIST, parseWordlist } = require('./aud
 const { generateSupabaseCatalog, generateCatalogHTML } = require('./audit/report-supabase-catalog');
 const { askGrok, askGrokStream, generateFixPrompt } = require('./audit/grok-ai');
 const { saveAuditToSupabase, getAuditHistory, getAuditById, supabaseFetch, getVulnerabilitiesByAudit } = require('./audit/supabase-db');
-const { analyzeGitHistory, checkForExposedSecrets } = require('./audit/git-analyzer');
 const { generateChecklistHTML } = require('./audit/checklist-generator');
 const { generateConsultingReport } = require('./audit/report-consulting');
 const { generateCredentialsReport } = require('./audit/report-credentials');
@@ -352,17 +352,8 @@ app.post('/api/audit', auditLimiter, async (req, res) => {
   if (trimmedUrl.length > 2048) {
     return res.status(400).json({ error: 'URL muito longa' });
   }
-  // Block private/loopback/metadata addresses to prevent SSRF.
-  // Inclui metadata da cloud (169.254.169.254), link-local, CGNAT, 0.0.0.0, IPv6 loopback/ULA e hosts internos.
-  const hostPart = trimmedUrl.replace(/^https?:\/\//i, '').split(/[/?#]/)[0].split('@').pop().replace(/:\d+$/, '').toLowerCase();
-  const ssrfBlocked =
-    /^(localhost|metadata\.google\.internal|metadata|instance-data)$/.test(hostPart) ||
-    /\.(local|internal)$/.test(hostPart) ||
-    /^(127\.|10\.|192\.168\.|169\.254\.|0\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|172\.(1[6-9]|2\d|3[01])\.)/.test(hostPart) ||
-    hostPart === '::1' || hostPart === '::' || /^\[?(::1|fc|fd|fe8|fe9|fea|feb)/.test(hostPart);
-  if (ssrfBlocked) {
-    return res.status(400).json({ error: 'URL de destino não permitida' });
-  }
+  // Rede interna e metadados da nuvem: recusa aqui e de novo na hora de conectar (lib/rede.js).
+  if (!alvoValido(trimmedUrl)) return res.status(400).json({ error: 'URL de destino não permitida' });
 
   try {
     let projectUrl = trimmedUrl.replace(/\/+$/, '');
@@ -415,7 +406,7 @@ app.post('/api/audit', auditLimiter, async (req, res) => {
 
   } catch (err) {
     console.error('Audit error:', err);
-    res.write(`data: ${JSON.stringify({ type: 'error', message: err.message })}\n\n`);
+    res.write(`data: ${JSON.stringify({ type: 'error', message: 'Não foi possível concluir. Tente de novo.' })}\n\n`);
     res.end();
   }
 });
@@ -434,7 +425,7 @@ app.post('/api/report/pdf', async (req, res) => {
     await generatePDFReport(auditData, res);
   } catch (err) {
     console.error('PDF error:', err);
-    if (!res.headersSent) res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Não foi possível concluir agora. Tente de novo.' });
   }
 });
 
@@ -451,7 +442,7 @@ app.post('/api/report/html', (req, res) => {
     res.send(html);
   } catch (err) {
     console.error('HTML report error:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Não foi possível concluir agora. Tente de novo.' });
   }
 });
 
@@ -479,17 +470,15 @@ app.post('/api/report/html/view', async (req, res) => {
     res.send(html);
   } catch (err) {
     console.error('HTML view error:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Não foi possível concluir agora. Tente de novo.' });
   }
 });
 
 // ─── Site Source Code Scraper (ZIP) ───────────────────────────────
 app.post('/api/scrape', async (req, res) => {
   const { url, auditId } = req.body;
-  if (!url) return res.status(400).json({ error: 'URL required' });
-
-  let targetUrl = url.trim().replace(/\/+$/, '');
-  if (!targetUrl.startsWith('http')) targetUrl = 'https://' + targetUrl;
+  const targetUrl = alvoValido(url);
+  if (!targetUrl) return res.status(400).json({ error: 'URL de destino não permitida' });
 
   // Optionally embed audit results inside the ZIP
   const auditData = auditId ? await resolveAudit(auditId) : null;
@@ -505,7 +494,7 @@ app.post('/api/scrape', async (req, res) => {
     }, auditData || null);
   } catch (err) {
     console.error('Scrape error:', err);
-    if (!res.headersSent) res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Não foi possível concluir agora. Tente de novo.' });
   }
 });
 
@@ -555,7 +544,7 @@ app.post('/api/terminal/:auditId/ai', async (req, res) => {
     res.json(result);
   } catch (err) {
     console.error('[Terminal AI] Error:', err.message);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Não foi possível concluir agora. Tente de novo.' });
   }
 });
 
@@ -578,7 +567,7 @@ app.get('/api/health', async (req, res) => {
       const countResult = await supabaseFetch('audits?select=id', {});
       supabaseAuditsCount = countResult.success ? (countResult.data?.length || 0) : 0;
     } catch (e) {
-      supabaseStatus = 'error: ' + e.message;
+      supabaseStatus = 'error';
     }
   }
 
@@ -690,7 +679,7 @@ app.get('/api/audits/history', dbLimiter, async (req, res) => {
     });
   } catch (err) {
     console.error('Error fetching audit history:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Não foi possível concluir agora. Tente de novo.' });
   }
 });
 
@@ -760,45 +749,12 @@ app.get('/api/audits/db/full/:auditId', dbLimiter, async (req, res) => {
     });
   } catch (err) {
     console.error('Error fetching full audit:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Não foi possível concluir agora. Tente de novo.' });
   }
 });
 
 // ─── Git Analysis Routes ───────────────────────────────────────
 
-// Analyze local git repository
-app.post('/api/analyze/git', async (req, res) => {
-  const { projectPath } = req.body;
-  
-  if (!projectPath) {
-    return res.status(400).json({ error: 'projectPath is required' });
-  }
-  
-  try {
-    const results = await analyzeGitHistory(projectPath);
-    res.json({ success: true, data: results });
-  } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
-  }
-});
-
-// Check for exposed secrets
-app.post('/api/analyze/secrets', async (req, res) => {
-  const { projectPath } = req.body;
-  
-  if (!projectPath) {
-    return res.status(400).json({ error: 'projectPath is required' });
-  }
-  
-  try {
-    const results = await checkForExposedSecrets(projectPath);
-    res.json({ success: true, data: results });
-  } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
-  }
-});
-
-// ─── Supabase Catalog Report ─────────────────────────────────────
 app.post('/api/report/catalog', (req, res) => {
   const { auditData } = req.body;
   if (!auditData) return res.status(400).json({ error: 'auditData required' });
@@ -811,7 +767,7 @@ app.post('/api/report/catalog', (req, res) => {
     res.json(catalog);
   } catch (err) {
     console.error('Catalog error:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Não foi possível concluir agora. Tente de novo.' });
   }
 });
 
@@ -832,7 +788,7 @@ app.post('/api/report/catalog/html', (req, res) => {
     res.send(html);
   } catch (err) {
     console.error('Catalog HTML error:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Não foi possível concluir agora. Tente de novo.' });
   }
 });
 
@@ -865,7 +821,7 @@ app.post('/api/ai/chat', aiLimiter, async (req, res) => {
       }
     });
   } catch (err) {
-    res.write(`data: ${JSON.stringify({ type: 'error', message: err.message })}\n\n`);
+    res.write(`data: ${JSON.stringify({ type: 'error', message: 'Não foi possível concluir. Tente de novo.' })}\n\n`);
     res.end();
   }
 });
@@ -887,7 +843,7 @@ app.post('/api/ai/chat/simple', aiLimiter, async (req, res) => {
     const result = await askGrok(auditDataToUse, question);
     res.json(result);
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Não foi possível concluir agora. Tente de novo.' });
   }
 });
 
@@ -904,7 +860,7 @@ app.post('/api/ai/fix-prompt', aiLimiter, async (req, res) => {
     const result = await generateFixPrompt(auditDataToUse);
     res.json(result);
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Não foi possível concluir agora. Tente de novo.' });
   }
 });
 
@@ -953,7 +909,7 @@ app.get('/api/checklist/:id/export', async (req, res) => {
     res.send(html);
   } catch (err) {
     console.error('Checklist export error:', err.message);
-    res.status(500).json({ error: 'Erro ao gerar checklist: ' + err.message });
+    res.status(500).json({ error: 'Erro ao gerar checklist.' });
   }
 });
 
@@ -1138,7 +1094,7 @@ Seja técnico e profissional, como se fosse enviado para um programa de bug boun
     });
   } catch (err) {
     console.error('Bug bounty generation error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Não foi possível concluir agora. Tente de novo.' });
   }
 });
 
@@ -1217,7 +1173,7 @@ app.post('/api/ai/generate-scripts', aiLimiter, async (req, res) => {
     res.json(result);
   } catch (err) {
     console.error('Python scripts generation error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Não foi possível concluir agora. Tente de novo.' });
   }
 });
 
@@ -1240,8 +1196,8 @@ app.post('/api/ai/scripts/download-zip', async (req, res) => {
   }
 
   try {
-    const archiver = require('archiver');
-    const archive = archiver('zip', { zlib: { level: 9 } });
+    const { ZipArchive } = await import('archiver');
+    const archive = new ZipArchive({ zlib: { level: 9 } });
 
     const safeName = (targetUrl || 'audit').replace(/https?:\/\//, '').replace(/[^a-zA-Z0-9]/g, '-').slice(0, 30);
     const filename = `blue-team-scripts-${safeName}-${Date.now()}.zip`;
@@ -1278,7 +1234,7 @@ ${scripts.map(s => `#   - ${s.filename || s.id + '.py'}: ${s.name || s.id}`).joi
     await archive.finalize();
   } catch (err) {
     console.error('ZIP generation error:', err);
-    if (!res.headersSent) res.status(500).json({ error: err.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Não foi possível concluir agora. Tente de novo.' });
   }
 });
 
@@ -1294,15 +1250,8 @@ app.post('/api/footprint', osintLimiter, async (req, res) => {
   if (trimmedUrl.length > 2048) {
     return res.status(400).json({ error: 'URL muito longa' });
   }
-  if (/^(https?:\/\/)?(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(trimmedUrl)) {
-    return res.status(400).json({ error: 'URL de destino não permitida' });
-  }
-
-  let targetUrl = trimmedUrl;
-  if (!targetUrl.startsWith('http')) targetUrl = 'https://' + targetUrl;
-  try { new URL(targetUrl); } catch {
-    return res.status(400).json({ error: 'URL inválida' });
-  }
+  const targetUrl = alvoValido(trimmedUrl);
+  if (!targetUrl) return res.status(400).json({ error: 'URL de destino não permitida' });
 
   // SSE headers — must be set BEFORE flushHeaders
   res.setHeader('Content-Type', 'text/event-stream');
@@ -1332,7 +1281,7 @@ app.post('/api/footprint', osintLimiter, async (req, res) => {
     console.log(`[OSINT] Scan complete: ${targetUrl}`);
   } catch (err) {
     console.error('[OSINT] Error:', err);
-    sendEvent({ type: 'error', message: err.message });
+    sendEvent({ type: 'error', message: 'Não foi possível concluir. Tente de novo.' });
   }
 
   clearInterval(pingInterval);
@@ -1358,7 +1307,7 @@ app.post('/api/darkweb', auditLimiter, async (req, res) => {
     res.json({ success: true, intel });
   } catch (err) {
     console.error('[DarkWeb] Error:', err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, error: 'Não foi possível concluir agora. Tente de novo.' });
   }
 });
 
@@ -1427,7 +1376,7 @@ app.get('/api/ddos/stream', async (req, res) => {
     await run();
     if (!res.writableEnded) res.end();
   } catch (err) {
-    send({ type: 'error', message: err.message });
+    send({ type: 'error', message: 'Não foi possível concluir. Tente de novo.' });
     if (!res.writableEnded) res.end();
   }
 });
@@ -1562,7 +1511,7 @@ app.get('/api/bruteforce/stream/:sessionId', async (req, res) => {
   try {
     await run();
   } catch (e) {
-    send({ type: 'error', message: e.message });
+    send({ type: 'error', message: 'Não foi possível concluir. Tente de novo.' });
   }
   if (!res.writableEnded) res.end();
 });

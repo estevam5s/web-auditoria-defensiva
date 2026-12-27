@@ -19,7 +19,6 @@
     ═══════════════════════════════════════════════════════════════════ */
 
 const fetch    = require('node-fetch');
-const archiver = require('archiver');
 
 const DEFAULT_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
@@ -31,7 +30,8 @@ const DEFAULT_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
  * @param {Object}   auditData    - Optional: full audit results to embed in ZIP
  */
 async function lightScrape(targetUrl, outputStream, onProgress, auditData = null) {
-  const archive = archiver('zip', { zlib: { level: 6 } });
+  const { ZipArchive } = await import('archiver');
+  const archive = new ZipArchive({ zlib: { level: 6 } });
   archive.pipe(outputStream);
 
   let base;
