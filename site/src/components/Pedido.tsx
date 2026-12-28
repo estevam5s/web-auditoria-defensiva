@@ -13,6 +13,7 @@ export function Pedido() {
     <label>Endereço do sistema<input name="site" required placeholder="www.lojaexemplo.com.br" inputMode="url" /></label>
     <label>Sua relação com ele<select name="dono"><option>Sou o dono</option><option>Desenvolvi para um cliente</option><option>Trabalho na empresa</option><option>Ainda vou pedir autorização</option></select></label>
     <label>O que preocupa você<textarea name="msg" rows={5} required /></label>
+    <p>Nada passa pelo nosso servidor: o pedido segue pelo seu e-mail e serve só para responder. Veja a <a href="/legal/privacidade">política de privacidade</a>.</p>
     <button className="btn" type="submit"><span data-t="Abrir no meu e-mail">Abrir no meu e-mail</span></button>
     <p role="status">{ok ? `Se o e-mail não abriu, escreva para ${EMAIL}.` : "O botão abre o seu programa de e-mail com a mensagem pronta."}</p>
   </form>);
