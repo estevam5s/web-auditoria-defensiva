@@ -46,3 +46,6 @@ details{border-bottom:1px solid rgba(255,255,255,.14)}summary{display:flex;justi
 .rodape .docs{display:flex;flex-wrap:wrap;gap:8px 26px;padding:22px 0;border-top:1px solid #ffffff1c;font-size:15px}.rodape .docs a{padding:4px 0}.rodape .docs a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
 .claro404{height:112px;background:var(--n1)}
 .lg h1,.lg h2,.lg strong,.lg .lg-cod,.lg dd{color:#fff}
+
+/* As entradas animadas saem da tela: sem isto o celular alarga a página e empurra o botão do chat para fora. */
+main{overflow-x:clip}
