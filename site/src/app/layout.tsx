@@ -21,6 +21,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR"><body>
       <Abertura />
+      <script src="/topo.js" defer />
       <a className="pula" href="#conteudo">Ir para o conteúdo</a>
       <Topo /><main id="conteudo">{children}</main><Rodape /><Efeitos />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
