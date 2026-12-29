@@ -7,6 +7,7 @@ import { Efeitos } from "@/components/Efeitos";
 import { Rodape } from "@/components/Rodape";
 import { Topo } from "@/components/Topo";
 import { EMAIL, SITE } from "@/lib/site";
+import Abertura from "@/components/Abertura";
 
 const D = "Auditoria de segurança para sites e projetos Supabase: tabelas abertas, chaves expostas, cabeçalhos e dependências, com prova de cada achado e a correção.";
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   const ld = { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Supabase Guard", applicationCategory: "SecurityApplication", operatingSystem: "Web", url: SITE, inLanguage: "pt-BR", description: D, author: { "@type": "Person", name: "Estevam Souza", email: EMAIL } };
   return (
     <html lang="pt-BR"><body>
+      <Abertura />
       <a className="pula" href="#conteudo">Ir para o conteúdo</a>
       <Topo /><main id="conteudo">{children}</main><Rodape /><Efeitos />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
