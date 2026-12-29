@@ -2,8 +2,8 @@ export type Secao = { h: string; p?: string[]; l?: string[] };
 export type DocLegal = { slug: string; titulo: string; resumo: string; secoes: Secao[] };
 
 /** Mudou o texto? Atualize as duas datas. */
-export const LEGAL_DATA = '26 de dezembro de 2026';
-export const LEGAL_ISO = '2026-12-26';
+export const LEGAL_DATA = '29 de dezembro de 2026';
+export const LEGAL_ISO = '2026-12-29';
 /** Endereço medido pelo Portal de Sistemas para o quadro do SLA. */
 export const LEGAL_URL = 'https://seguranca.estevamsouza.com.br';
 
@@ -83,6 +83,7 @@ export const LEGAL: DocLegal[] = [
         ],
         l: [
           "Contato: feito por e-mail, com o que você escrever.",
+          "Conversa do chat: o que você escrever, os arquivos que mandar e o e-mail, se você deixar. Serve para responder e retomar o assunto, e fica no servidor de atendimento do responsável (Chatwoot, na Contabo). Não mande senha nem documento.",
           "Registro técnico do servidor: IP, horário e endereço pedido, para segurança e para resolver defeitos."
         ]
       },
@@ -164,7 +165,8 @@ export const LEGAL: DocLegal[] = [
       {
         h: "1. Visitando o site",
         p: [
-          "Visitar as páginas públicas não grava cookie nenhum."
+          "Visitar as páginas públicas não grava cookie nenhum.",
+          "Chat: se você mandar mensagem, o navegador guarda o código da conversa, para você continuar de onde parou. Sem mensagem, nada é guardado pelo chat."
         ]
       },
       {

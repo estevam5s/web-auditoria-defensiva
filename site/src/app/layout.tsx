@@ -8,6 +8,7 @@ import { Rodape } from "@/components/Rodape";
 import { Topo } from "@/components/Topo";
 import { EMAIL, SITE } from "@/lib/site";
 import Abertura from "@/components/Abertura";
+import ChatSistema from "@/components/chat-sistema";
 
 const D = "Auditoria de segurança para sites e projetos Supabase: tabelas abertas, chaves expostas, cabeçalhos e dependências, com prova de cada achado e a correção.";
 export const metadata: Metadata = {
@@ -23,7 +24,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <Abertura />
       <script src="/topo.js" defer />
       <a className="pula" href="#conteudo">Ir para o conteúdo</a>
-      <Topo /><main id="conteudo">{children}</main><Rodape /><Efeitos />
+      <Topo /><main id="conteudo">{children}</main><Rodape /><Efeitos /><ChatSistema />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
     </body></html>
   );
